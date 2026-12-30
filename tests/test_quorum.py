@@ -99,6 +99,12 @@ def test_overlapping_findings_merge_and_keep_both_supporters():
     assert len(cases) == 1 and set(cases[0]["supporters"]) == {"money", "risk"}
 
 
+def test_finding_resent_during_repair_is_not_duplicated():
+    good, bad = finding(TOTAL), finding("The fee doubles every January")
+    llm = Script(planner=PLAN, money=[{"findings": [good, bad]}, {"findings": [good]}])
+    assert len(run(llm)[-1]["cases"]) == 1
+
+
 @pytest.mark.parametrize(("supporters", "challenge", "status"), [
     (["risk"], {"stance": "refute", "counter_quote": "holds public liability insurance of 1,000,000 EUR"}, "refuted"),
     (["risk"], {"stance": "refute", "counter_quote": "this sentence is invented"}, "needs_human"),

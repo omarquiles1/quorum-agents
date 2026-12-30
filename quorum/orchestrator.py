@@ -55,6 +55,8 @@ def merge(found: list[tuple[str, Finding, tuple[int, int]]], document: str) -> l
         if span is None:
             continue
         for case, other in zip(cases, spans, strict=True):
+            if span == other and reviewer in case.supporters:
+                break  # the same reviewer sent the same passage again while repairing another finding
             if span[0] <= other[1] and other[0] <= span[1] and reviewer not in case.supporters:
                 case.supporters.append(reviewer)
                 break

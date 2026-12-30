@@ -47,10 +47,10 @@ async def sentences(client: httpx.AsyncClient, split: str, count: int) -> list[d
     return rows
 
 
-def windows(rows: list[dict], amount: int) -> list[list[dict]]:
+def windows(rows: list[dict], amount: int, start: int = 0) -> list[list[dict]]:
     """Consecutive, non-overlapping stretches in file order. No cherry-picking beyond MIN_UNFAIR."""
     blocks = [rows[i:i + SIZE] for i in range(0, len(rows) - SIZE + 1, SIZE)]
-    return [b for b in blocks if sum(bool(r["labels"]) for r in b) >= MIN_UNFAIR][:amount]
+    return [b for b in blocks if sum(bool(r["labels"]) for r in b) >= MIN_UNFAIR][start:start + amount]
 
 
 async def single(document: str, llm: HttpLLM) -> dict:
@@ -88,6 +88,7 @@ async def main() -> None:
     p.add_argument("--split", choices=["validation", "test"], default="validation")
     p.add_argument("--system", choices=["single", "quorum"], default="quorum")
     p.add_argument("--documents", type=int, default=6)
+    p.add_argument("--start", type=int, default=0, help="skip this many documents")
     p.add_argument("--section-chars", type=int, default=orchestrator.SECTION_CHARS)
     p.add_argument("--out", default="")
     a = p.parse_args()
@@ -109,10 +110,10 @@ async def main() -> None:
             results.append(out | {"document": i, "gold": gold, "calls": budget.used,
                                   "down": sorted(m for _, m in llm.down), "seconds": round(time.monotonic() - t, 1)})
 
-        await asyncio.gather(*(one(i, b) for i, b in enumerate(windows(rows, a.documents))))
+        await asyncio.gather(*(one(i, b) for i, b in enumerate(windows(rows, a.documents, a.start), a.start)))
 
     ok = sorted((r for r in results if "error" not in r), key=lambda r: r["document"])
-    summary: dict = {"system": a.system, "split": a.split, "documents": len(ok), "failed": [r["error"] for r in results if "error" in r],
+    summary: dict = {"system": a.system, "split": a.split, "start": a.start, "documents": len(ok), "failed": [r["error"] for r in results if "error" in r],
                      "section_chars": a.section_chars}
     for name, keys in {"flagged": ["flagged"], "flagged_or_human": ["flagged", "human"]}.items():
         if a.system == "single" and name != "flagged":

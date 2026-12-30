@@ -44,6 +44,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 let status={};
 fetch('/api/status').then(r=>r.json()).then(s=>{status=s;for(const p of s.providers)$('prov').append(new Option(p,p));
+  if(!s.server_providers.length){$('replay').className='main';$('go').className='';$('replay').parentNode.prepend($('replay'))}
   $('keylabel').textContent=s.server_providers.length?'API key (optional, the server has one)':'API key (sent over HTTPS for this review, never stored)'});
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const say=t=>{$('log').replaceChildren();log({type:'warning',agent:'file',text:t})};
   if(f.size>4e6)return say('That file is larger than 4 MB.');
@@ -60,6 +61,15 @@ function log(e){const li=el('li');li.append(el('span','who',e.agent+' '));
   li.append(el('span',cls,(e.type==='evidence'?(e.ok?'Verified: ':'Rejected: ')+e.title+'. ':'')+e.text));
   $('log').append(li);$('log').scrollTop=$('log').scrollHeight}
 const GROUPS=[['confirmed','Confirmed: survived the evidence check and the challenge'],['needs_human','For you to decide: the agents could not settle it'],['refuted','Discarded: the document itself disproves them']];
+function reveal(lines){const t=$('doc'),all=t.value.split('\n'),from=all.slice(0,lines[0]-1).join('\n').length+(lines[0]>1?1:0);
+  const to=from+all.slice(lines[0]-1,lines[1]).join('\n').length;t.focus();t.setSelectionRange(from,to);
+  t.scrollTop=Math.max(0,t.scrollHeight*(from/Math.max(1,t.value.length))-t.clientHeight/3);t.scrollIntoView({block:'center'})}
+const NAMES={confirmed:'Confirmed',needs_human:'For you to decide',refuted:'Discarded'};
+function report(e){const out=['# Quorum review','','Not legal advice. Every quote below was found word for word in the document.',''];
+  if(e.incomplete.length)out.push('Incomplete review. These agents failed: '+e.incomplete.join(', '),'');
+  for(const c of e.cases){const f=c.finding;out.push(`## ${NAMES[c.status]}: ${f.title}`,'',`${f.severity} severity, line ${c.lines[0]}, found by ${c.supporters.join(', ')}`,'',...[f.quote,...c.related].flatMap(q=>['> '+q.replace(/\n/g,'\n> '),'']),f.why,'');
+    if(f.calculation)out.push(`Checked sum: ${f.calculation} = ${f.claimed_result}`,'');if(f.ask)out.push('Ask for: '+f.ask,'');out.push('Challenger: '+c.rationale,'')}
+  const a=el('a');a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/markdown'}));a.download='quorum-review.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function show(e,recorded){const box=$('results');box.replaceChildren();
   if(e.incomplete.length)box.append(el('p','warn','Incomplete review. These agents failed: '+e.incomplete.join(', ')));
   if(!e.cases.length)box.append(el('p','','No finding passed the evidence check.'));
@@ -71,10 +81,11 @@ function show(e,recorded){const box=$('results');box.replaceChildren();
       if(f.calculation)n.append(el('p','ok',`Checked: ${f.calculation} = ${f.claimed_result}`));
       if(f.ask)n.append(el('p','','Ask for: '+f.ask));
       n.append(el('p','meta','Challenger: '+c.rationale));
-      const a=el('div','actions');for(const[label,useful]of[['Useful',true],['Not useful',false]]){const b=el('button','',label);
+      const see=el('button','','Show in the document');see.onclick=()=>reveal(c.lines);const a=el('div','actions');for(const[label,useful]of[['Useful',true],['Not useful',false]]){const b=el('button','',label);
         b.onclick=async()=>{if(status.public)keepVote(c.supporters,useful);const r=status.public?{ok:true}:await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:e.run,case_id:c.id,useful})});
-          a.replaceChildren(el('span','meta',r.ok?'Saved. Reviewers that people keep dismissing lose the power to confirm on their own.':'Could not save your answer.'))};a.append(b)}
-      if(!recorded)n.append(a);box.append(n)}}
+          a.replaceChildren(see,el('span','meta',r.ok?'Saved. Reviewers that people keep dismissing lose the power to confirm on their own.':'Could not save your answer.'))};a.append(b)}
+      if(recorded)a.replaceChildren();a.prepend(see);n.append(a);box.append(n)}}
+  if(e.cases.length){const d=el('div','actions'),b=el('button','','Download the report');b.onclick=()=>report(e);d.append(b);box.append(d)}
   box.append(el('p','meta',`${e.calls} model calls in this review.`))}
 function handle(e,recorded){
   if(e.type==='result')show(e,recorded);
@@ -84,8 +95,8 @@ function handle(e,recorded){
 $('replay').onclick=async()=>{const buttons=[$('go'),$('sample'),$('replay')];buttons.forEach(b=>b.disabled=true);
   $('log').replaceChildren();$('results').replaceChildren();
   try{const r=await(await fetch('/api/recorded')).json();$('doc').value=r.document;
-    log({type:'step',agent:'recording',text:`Real run from ${r.date}, replayed at its original speed. Nothing is being called now.`});
-    let last=0;for(const[t,e]of r.events){await new Promise(done=>setTimeout(done,(t-last)*1000));last=t;handle(e,true)}
+    log({type:'step',agent:'recording',text:`Real run from ${r.date}, replayed with the long waits shortened. Nothing is being called now.`});
+    let last=0;for(const[t,e]of r.events){await new Promise(done=>setTimeout(done,Math.min(t-last,1.5)*1000));last=t;handle(e,true)}
   }catch(x){log({type:'warning',agent:'quorum',text:'Could not load the recording.'})}finally{buttons.forEach(b=>b.disabled=false)}};
 $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('log').replaceChildren();$('results').replaceChildren();
   const fail=t=>log({type:'warning',agent:'quorum',text:t});

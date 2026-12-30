@@ -358,3 +358,10 @@ def test_pdf_upload_reads_text_and_rejects_the_rest():
     assert client.post("/api/extract", content=b"%PDF-broken").status_code == 422
     assert client.post("/api/extract", content=b"<html>").status_code == 415
     assert client.post("/api/extract", content=b"%PDF-" + b"0" * api.MAX_BODY).status_code == 413
+
+
+def test_a_wrong_gemini_key_is_named_as_such(monkeypatch):
+    with pytest.raises(AgentError, match="rejected the API key"):
+        http(monkeypatch, lambda r: httpx.Response(400, text="API key not valid. Please pass a valid API key."))
+    with pytest.raises(AgentError, match="HTTP 400"):
+        http(monkeypatch, lambda r: httpx.Response(400, text="bad schema"))

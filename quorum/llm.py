@@ -115,7 +115,9 @@ class HttpLLM:
                         return response.json()["choices"][0]["message"]["content"] or ""
                     except (ValueError, KeyError, IndexError, TypeError) as e:
                         raise AgentError(f"{provider} returned an unexpected response.") from e
-                if response.status_code in (401, 403):
+                # Gemini answers 400, not 401, to a key that does not exist.
+                if response.status_code in (401, 403) or (
+                        response.status_code == 400 and "api key" in response.text.lower()):
                     raise AgentError(f"{provider} rejected the API key.")
                 if response.status_code == 404:
                     return None  # model retired or not open to this account

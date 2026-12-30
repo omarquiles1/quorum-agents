@@ -3,7 +3,8 @@
 **Three AI agents review your contract independently. A program checks their evidence. A fourth agent tries to
 prove them wrong. You only see "confirmed" on what survives.**
 
-[Watch the 96-second walkthrough](https://youtu.be/sq5e5hNSyAo)
+**[Try it live](https://quorum-agents.vercel.app)**, with a recorded run that needs no key, or
+[watch the 96-second walkthrough](https://youtu.be/sq5e5hNSyAo)
 
 Asking one model to review a contract gives you a fluent answer that may cite a clause that does not exist.
 Quorum treats every model answer as a claim that has to be proven.

@@ -165,7 +165,11 @@ async def ask[T: BaseModel](llm: LLM, slot: int, system: str, user: str, schema:
         raise AgentError("The model did not return valid structured output twice in a row.") from e
 
 
+def is_public() -> bool:
+    return os.environ.get("QUORUM_PUBLIC") == "1" or bool(os.environ.get("VERCEL"))
+
+
 def server_keys() -> dict[str, str]:
-    if os.environ.get("QUORUM_PUBLIC") == "1" or os.environ.get("VERCEL"):
+    if is_public():
         return {}
     return {name: key for name, p in PROVIDERS.items() if (key := os.environ.get(p[1], "").strip())}

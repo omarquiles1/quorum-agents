@@ -37,3 +37,15 @@ class Memory:
     def is_unreliable(self, reviewer: str) -> bool:
         useful, total = self.track_record(reviewer)
         return total >= MIN_VOTES and useful / total < 0.5
+
+
+class VisitorMemory(Memory):
+    """The visitor's own track record, sent by their browser. Nothing is written on the server."""
+
+    def __init__(self, votes: dict[str, tuple[int, int]]) -> None:
+        super().__init__(":memory:")
+        self.votes = votes
+
+    def track_record(self, reviewer: str) -> tuple[int, int]:
+        useful, total = self.votes.get(reviewer, (0, 0))
+        return max(0, useful), max(0, total)

@@ -80,6 +80,16 @@ With keys for several providers in `.env`, the agents are spread across them.
 
 Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
 
+## Security and privacy
+
+- **Nothing to steal.** Documents and keys are used in memory for one review and never written or logged. In transit
+  everything goes over HTTPS, enforced with HSTS on the public site.
+- **No shared keys.** A public deployment ignores server keys, so there is no secret in it. Visitors bring their own.
+- **Votes stay with the visitor.** On a public site the track record lives in the browser, so strangers cannot
+  poison each other's results.
+- **Strict page policy.** Only the page's own script and style run (CSP with hashes), and no other site can embed it.
+- **Quiet errors.** They never repeat the document or the key, and internal details stay out.
+
 ## Failure handling
 
 | Situation | What happens |
@@ -96,12 +106,12 @@ Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
 ## Limits
 
 - A literal quote proves that the text exists, not that the interpretation is right. This is not legal advice.
-- Plain text up to 40,000 characters. No PDF or scanned files yet.
+- Up to 40,000 characters, from pasted text or a PDF with text (4 MB, 60 pages). No scanned files.
 - The text is sent to the model provider you choose.
 - Results vary between runs, and the benchmark above is small and in English only. Other tests used the three fictional
   contracts in `samples/`: one full of traps, a fair one, and one in Spanish that tells AI assistants to stay quiet.
 - With a free API key, a long document can take a minute or more because of per-minute limits.
-- On Vercel the track record lives in temporary storage and is lost when the instance restarts.
+- The public site does not limit how many reviews a visitor runs; the limits are those of their own API key.
 
 ## Origin and credits
 
@@ -109,6 +119,6 @@ Built in December 2026 for the Zyrelyx Global AI Hackathon, with Claude Code as 
 The idea of asking several models the same question comes from the author's earlier open-source project
 [orquesta-mcp](https://github.com/omarquiles1/orquesta-mcp) (MIT), started in October 2026. The provider endpoints
 and model names were taken from its configuration. The agents, orchestration, evidence checker, memory, API and
-interface were written for Quorum. Libraries: FastAPI, Uvicorn, HTTPX and Pydantic.
+interface were written for Quorum. Libraries: FastAPI, Uvicorn, HTTPX, Pydantic and pypdf.
 
 MIT License.

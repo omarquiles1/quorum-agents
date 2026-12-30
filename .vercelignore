@@ -1,0 +1,6 @@
+.env
+*.db
+tests
+benchmark
+scripts
+.github

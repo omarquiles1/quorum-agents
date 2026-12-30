@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from quorum import api, orchestrator
 from quorum.llm import PROVIDERS, AgentError, Budget, HttpLLM, ask
-from quorum.memory import Memory
+from quorum.memory import Memory, VisitorMemory
 from quorum.schema import Case, Challenge, Finding, Plan
 from quorum.tools import calculate, check_finding, locate_quote
 
@@ -316,3 +316,45 @@ def test_what_the_challenger_may_discard(quote, calculation, counter, expected):
     case = Case(id=1, finding=Finding(**finding(quote, calculation=calculation)), lines=(10, 10), supporters=["money"])
     orchestrator.decide(case, Challenge(id=1, stance="refute", reason="r", counter_quote=counter), DOC, Memory(":memory:"))
     assert case.status == expected
+
+
+def test_errors_never_repeat_the_document_or_the_key():
+    secret = "SECRET" * 100
+    answer = TestClient(api.app).post("/api/review", json={"document": "tiny secret", "api_key": secret})
+    assert answer.status_code == 422 and "SECRET" not in answer.text and "tiny secret" not in answer.text
+
+
+def test_security_headers_and_no_unknown_inline_code():
+    answer = TestClient(api.app).get("/")
+    policy = answer.headers["content-security-policy"]
+    assert "unsafe-inline" not in policy and "sha256-" in policy and answer.headers["x-frame-options"] == "DENY"
+    assert " style=" not in answer.text and " onclick=" not in answer.text  # the policy would block them
+
+
+def test_public_site_has_no_server_keys_and_keeps_votes_apart(monkeypatch):
+    monkeypatch.setenv("QUORUM_PUBLIC", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "server-key")
+    client = TestClient(api.app)
+    assert client.get("/api/status").json()["server_providers"] == []
+    assert client.post("/api/review", json={"document": DOC}).status_code == 400
+    assert client.post("/api/vote", json={"run": "x", "case_id": 1, "useful": False}).status_code == 404
+    assert VisitorMemory({"money": (1, 5)}).is_unreliable("money") and not VisitorMemory({}).is_unreliable("money")
+
+
+def test_pdf_upload_reads_text_and_rejects_the_rest():
+    def pdf(text):
+        stream = f"BT /F1 12 Tf 20 100 Td ({text}) Tj ET".encode()
+        parts = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[3 0 R]/Count 1>>",
+                 b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 900 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
+                 b"<</Length %d>>stream\n%s\nendstream" % (len(stream), stream),
+                 b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"]
+        body = b"%PDF-1.4\n" + b"".join(b"%d 0 obj%s endobj\n" % (i, p) for i, p in enumerate(parts, 1))
+        return body + b"trailer<</Root 1 0 R/Size 6>>\nstartxref\n0\n%%EOF"
+
+    client = TestClient(api.app)
+    good = client.post("/api/extract", content=pdf("The provider may raise the fee at any time. " * 3))
+    assert good.status_code == 200 and "raise the fee" in good.json()["document"]
+    assert client.post("/api/extract", content=pdf("short")).status_code == 422
+    assert client.post("/api/extract", content=b"%PDF-broken").status_code == 422
+    assert client.post("/api/extract", content=b"<html>").status_code == 415
+    assert client.post("/api/extract", content=b"%PDF-" + b"0" * api.MAX_BODY).status_code == 413

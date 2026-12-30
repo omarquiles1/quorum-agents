@@ -31,6 +31,7 @@ blockquote{margin:10px 0;padding:8px 12px;background:var(--bg);border-radius:6px
 <div class="grid">
 <section class="box"><h2>Document</h2>
 <textarea id="doc" aria-label="Document text" placeholder="Paste a contract or a quote"></textarea>
+<label for="file">Or open a PDF or text file (up to 4 MB)</label><input id="file" type="file" accept=".pdf,.txt,.md">
 <div class="row"><div><label for="prov">Provider</label><select id="prov"></select></div>
 <div><label for="key" id="keylabel">API key</label><input id="key" type="password" autocomplete="off"></div></div>
 <div class="actions"><button class="main" id="go">Review document</button><button id="sample">Load the sample contract</button><button id="replay">Watch a recorded run (no key)</button></div></section>
@@ -43,7 +44,15 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 let status={};
 fetch('/api/status').then(r=>r.json()).then(s=>{status=s;for(const p of s.providers)$('prov').append(new Option(p,p));
-  $('keylabel').textContent=s.server_providers.length?'API key (optional, the server has one)':'API key (used for this review, never stored)'});
+  $('keylabel').textContent=s.server_providers.length?'API key (optional, the server has one)':'API key (sent over HTTPS for this review, never stored)'});
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const say=t=>{$('log').replaceChildren();log({type:'warning',agent:'file',text:t})};
+  if(f.size>4e6)return say('That file is larger than 4 MB.');
+  try{if(!/\.pdf$/i.test(f.name)){$('doc').value=await f.text();return}
+    const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/pdf'},body:f}),d=await r.json();
+    if(!r.ok)return say(d.detail);$('doc').value=d.document;if(d.truncated)say(`Only the first ${status.max_chars} characters were loaded.`)
+  }catch(x){say('Could not read that file.')}};
+const votes=()=>{try{return JSON.parse(localStorage.getItem('quorum-votes'))||{}}catch(x){return{}}};
+function keepVote(names,useful){const v=votes();for(const n of names){const[u,t]=v[n]||[0,0];v[n]=[u+(useful?1:0),t+1]}localStorage.setItem('quorum-votes',JSON.stringify(v))}
 $('sample').onclick=async()=>{$('doc').value=(await(await fetch('/api/sample')).json()).document};
 function log(e){const li=el('li');li.append(el('span','who',e.agent+' '));
   if(e.model)li.append(el('span','model',e.model+' '));
@@ -63,7 +72,7 @@ function show(e,recorded){const box=$('results');box.replaceChildren();
       if(f.ask)n.append(el('p','','Ask for: '+f.ask));
       n.append(el('p','meta','Challenger: '+c.rationale));
       const a=el('div','actions');for(const[label,useful]of[['Useful',true],['Not useful',false]]){const b=el('button','',label);
-        b.onclick=async()=>{const r=await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:e.run,case_id:c.id,useful})});
+        b.onclick=async()=>{if(status.public)keepVote(c.supporters,useful);const r=status.public?{ok:true}:await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:e.run,case_id:c.id,useful})});
           a.replaceChildren(el('span','meta',r.ok?'Saved. Reviewers that people keep dismissing lose the power to confirm on their own.':'Could not save your answer.'))};a.append(b)}
       if(!recorded)n.append(a);box.append(n)}}
   box.append(el('p','meta',`${e.calls} model calls in this review.`))}
@@ -80,7 +89,7 @@ $('replay').onclick=async()=>{const buttons=[$('go'),$('sample'),$('replay')];bu
   }catch(x){log({type:'warning',agent:'quorum',text:'Could not load the recording.'})}finally{buttons.forEach(b=>b.disabled=false)}};
 $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('log').replaceChildren();$('results').replaceChildren();
   const fail=t=>log({type:'warning',agent:'quorum',text:t});
-  try{const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:$('doc').value,provider:$('prov').value,api_key:$('key').value})});
+  try{const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:$('doc').value,provider:$('prov').value,api_key:$('key').value,votes:status.public?votes():{}})});
     if(!r.ok){const d=(await r.json()).detail;fail(typeof d==='string'?d:`Paste between 80 and ${status.max_chars} characters.`);return}
     const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='',finished=false;
     for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;let i;

@@ -156,6 +156,7 @@ async def start_review(data: ReviewIn) -> StreamingResponse:
                 async for event in review(data.document, HttpLLM(keys, budget, client), used, uuid.uuid4().hex):
                     if event["type"] == "result":
                         event["calls"] = budget.used
+                        event["tokens"] = [sum(t[i] for t in budget.tokens.values()) for i in (0, 1)]
                     yield json.dumps(event, ensure_ascii=False) + "\n"
             except AgentError as e:
                 yield json.dumps({"type": "error", "text": str(e)}) + "\n"

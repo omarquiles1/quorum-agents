@@ -365,3 +365,10 @@ def test_a_wrong_gemini_key_is_named_as_such(monkeypatch):
         http(monkeypatch, lambda r: httpx.Response(400, text="API key not valid. Please pass a valid API key."))
     with pytest.raises(AgentError, match="HTTP 400"):
         http(monkeypatch, lambda r: httpx.Response(400, text="bad schema"))
+
+
+def test_tokens_are_counted_including_hidden_thinking():
+    budget = Budget(3)
+    budget.count("m", {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 150})
+    budget.count("m", {})
+    assert budget.tokens == {"m": [100, 50]}

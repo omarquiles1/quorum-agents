@@ -53,7 +53,9 @@ Schema: {{"findings": [{{"title": str, "severity": "high"|"medium"|"low",
 Rules: go through the document from the first line to the last and compare every sentence with every item of your
 checklist. Report each matching passage as its own finding, up to 12, most serious first; do not stop at the first
 example of an item. Quote the sentence that creates the problem, not a neighbouring one. Only report terms that could
-cost the {role} money, time or rights. Terms that treat both
+cost the {role} money, time or rights. These are not findings: ordinary duties (paying for what was ordered, giving true
+data, keeping a password safe, obeying the law), plain descriptions of how the service works, definitions, and terms
+that treat both parties alike or favour the {role}. Terms that treat both
 parties alike are not findings, and an empty list is a good answer. "kind" is "missing" when the problem is something the
 document does not say, and "present" when it is something it does say. "quote" is copied literally from
 one passage of the document. "ask" is the change to request. When a figure matters, put the arithmetic in

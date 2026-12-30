@@ -86,7 +86,7 @@ function show(e,recorded){const box=$('results');box.replaceChildren();
           a.replaceChildren(see,el('span','meta',r.ok?'Saved. Reviewers that people keep dismissing lose the power to confirm on their own.':'Could not save your answer.'))};a.append(b)}
       if(recorded)a.replaceChildren();a.prepend(see);n.append(a);box.append(n)}}
   if(e.cases.length){const d=el('div','actions'),b=el('button','','Download the report');b.onclick=()=>report(e);d.append(b);box.append(d)}
-  box.append(el('p','meta',`${e.calls} model calls in this review.`))}
+  box.append(el('p','meta',`${e.calls} model calls in this review`+(e.tokens?`, ${e.tokens[0].toLocaleString('en')} tokens read and ${e.tokens[1].toLocaleString('en')} written.`:'.')))}
 function handle(e,recorded){
   if(e.type==='result')show(e,recorded);
   else if(e.type==='error')log({type:'warning',agent:'quorum',text:e.text});

@@ -42,6 +42,14 @@ class AgentError(Exception):
 class Budget:
     def __init__(self, max_calls: int) -> None:
         self.max_calls, self.used = max_calls, 0
+        self.tokens: dict[str, list[int]] = {}  # model: [input, output]
+
+    def count(self, model: str, usage: dict) -> None:
+        total = self.tokens.setdefault(model, [0, 0])
+        sent = int(usage.get("prompt_tokens") or 0)
+        total[0] += sent
+        # Thinking tokens are billed as output, and Gemini only shows them in the total.
+        total[1] += max(int(usage.get("completion_tokens") or 0), int(usage.get("total_tokens") or 0) - sent)
 
     def spend(self) -> None:
         if self.used >= self.max_calls:
@@ -112,6 +120,7 @@ class HttpLLM:
             if response is not None:
                 if response.status_code == 200:
                     try:
+                        self.budget.count(model, response.json().get("usage") or {})
                         return response.json()["choices"][0]["message"]["content"] or ""
                     except (ValueError, KeyError, IndexError, TypeError) as e:
                         raise AgentError(f"{provider} returned an unexpected response.") from e

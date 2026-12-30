@@ -92,8 +92,11 @@ def check_finding(document: str, finding) -> tuple[tuple[int, int] | None, str]:
             return None, f"Invalid calculation: {e}."
         if finding.claimed_result is None or abs(real - finding.claimed_result) > max(0.01, abs(real) * 1e-4):
             return None, f"The arithmetic is wrong: {finding.calculation} = {real:g}, not {finding.claimed_result}."
-        # 1, 12, 100 and 365 are unit conversions; every other operand has to come from the document.
-        unknown = numbers_in(finding.calculation) - numbers_in(document) - {1.0, 12.0, 100.0, 365.0}
+        # 1, 12, 100 and 365 are unit conversions, and "80%" may be written 0.8 (or 0.2 for the rest).
+        percents = {n / 100 for raw in re.findall(r"([\d.,]*\d)\s?%", document) for n in numbers_in(raw)}
+        allowed = numbers_in(document) | {1.0, 12.0, 100.0, 365.0} | percents
+        allowed |= {round(1 + p, 6) for p in percents} | {round(1 - p, 6) for p in percents}
+        unknown = {n for n in numbers_in(finding.calculation) if not any(abs(n - a) < 1e-9 for a in allowed)}
         if unknown:
             return None, f"These operands are not in the document: {sorted(unknown)}."
     return lines, ""

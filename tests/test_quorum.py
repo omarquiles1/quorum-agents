@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from quorum import api, orchestrator
-from quorum.llm import AgentError, Budget, HttpLLM, ask
+from quorum.llm import PROVIDERS, AgentError, Budget, HttpLLM, ask
 from quorum.memory import Memory
 from quorum.schema import Case, Challenge, Finding, Plan
 from quorum.tools import calculate, check_finding, locate_quote
@@ -156,29 +156,72 @@ def test_malformed_json_gets_one_retry():
         asyncio.run(ask(Script(planner=["no", "no"]), 0, "s", "u", Plan))
 
 
-def test_http_client_retries_429_but_not_401(monkeypatch):
+def http(monkeypatch, handler, limit=20, keys=None):
     async def no_wait(_):
         return None
     monkeypatch.setattr("quorum.llm.asyncio.sleep", no_wait)
+
+    async def call():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            llm = HttpLLM(keys or {"gemini": "k"}, Budget(limit), client)
+            return await llm.complete(0, "s", "u"), llm
+    return asyncio.run(call())
+
+
+def reply(code, text="{}"):
+    return httpx.Response(code, json={"choices": [{"message": {"content": text}}]})
+
+
+def test_rate_limit_is_retried_but_a_bad_key_is_not(monkeypatch):
     codes = [429, 200]
+    _, llm = http(monkeypatch, lambda r: reply(codes.pop(0)))
+    assert llm.budget.used == 2 and not llm.down
+    with pytest.raises(AgentError, match="rejected the API key"):
+        http(monkeypatch, lambda r: reply(401))
+    with pytest.raises(AgentError, match="budget"):
+        http(monkeypatch, lambda r: reply(429), limit=1)
+
+
+def test_stalled_model_is_replaced_and_not_asked_again(monkeypatch):
+    first = PROVIDERS["gemini"][2][0]
+    asked = []
 
     def handler(request):
-        code = codes.pop(0)
-        return httpx.Response(code, json={"choices": [{"message": {"content": "{}"}}]})
+        model = json.loads(request.content)["model"]
+        asked.append(model)
+        if model == first:
+            raise httpx.ReadTimeout("slow")
+        return reply(200, "from backup")
 
-    async def call(limit):
-        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-            budget = Budget(limit)
-            await HttpLLM({"gemini": "k"}, budget, client).complete(0, "s", "u")
-            return budget.used
+    answer, llm = http(monkeypatch, handler)
+    assert answer == "from backup" and asked.count(first) == 1
+    assert first not in llm.model_name(0)
 
-    assert asyncio.run(call(5)) == 2
-    codes[:] = [401]
-    with pytest.raises(AgentError, match="rejected the API key"):
-        asyncio.run(call(5))
-    codes[:] = [429, 200]
-    with pytest.raises(AgentError, match="budget"):
-        asyncio.run(call(1))
+
+def test_all_models_down_is_a_clear_error(monkeypatch):
+    with pytest.raises(AgentError, match="Every model"):
+        http(monkeypatch, lambda r: reply(503))
+
+
+def test_percentages_may_be_written_as_decimals():
+    quote = "it will pay 80% of the fees remaining"
+    assert check_finding(DOC, Finding(**finding(quote, calculation="185*2*12*0.8", claimed_result=3552)))[0]
+    assert not check_finding(DOC, Finding(**finding(quote, calculation="185*0.7", claimed_result=129.5)))[0]
+
+
+def test_a_missing_clause_is_never_confirmed_by_the_agents():
+    llm = Script(planner=PLAN, risk={"findings": [finding(TOTAL, kind="missing")]},
+                 challenger={"challenges": [{"id": 1, "stance": "uphold", "reason": "ok"}]})
+    assert run(llm)[-1]["cases"][0]["status"] == "needs_human"
+
+
+def test_two_halves_of_one_contradiction_become_one_case():
+    llm = Script(planner=PLAN, money={"findings": [finding("Emergency call-outs are included 24 hours a day")]},
+                 risk={"findings": [finding("will be invoiced at 95 EUR per hour")]},
+                 challenger={"challenges": [{"id": 1, "stance": "uphold", "reason": "ok"},
+                                            {"id": 2, "stance": "uphold", "reason": "ok", "same_as": 1}]})
+    cases = run(llm)[-1]["cases"]
+    assert len(cases) == 1 and len(cases[0]["related"]) == 1 and len(cases[0]["supporters"]) == 2
 
 
 def test_api_streams_events_and_stores_votes(monkeypatch):
@@ -202,3 +245,10 @@ def test_public_mode_ignores_server_keys(monkeypatch):
     client = TestClient(api.app)
     assert client.get("/api/status").json()["server_providers"] == []
     assert client.post("/api/review", json={"document": DOC}).status_code == 400
+
+
+def test_recording_is_a_finished_run_whose_quotes_exist():
+    data = TestClient(api.app).get("/api/recorded").json()
+    result = data["events"][-1][1]
+    assert result["type"] == "result" and result["cases"]
+    assert all(locate_quote(data["document"], c["finding"]["quote"]) for c in result["cases"])

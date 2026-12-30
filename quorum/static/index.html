@@ -33,7 +33,7 @@ blockquote{margin:10px 0;padding:8px 12px;background:var(--bg);border-radius:6px
 <textarea id="doc" aria-label="Document text" placeholder="Paste a contract or a quote"></textarea>
 <div class="row"><div><label for="prov">Provider</label><select id="prov"></select></div>
 <div><label for="key" id="keylabel">API key</label><input id="key" type="password" autocomplete="off"></div></div>
-<div class="actions"><button class="main" id="go">Review document</button><button id="sample">Load the sample contract</button></div></section>
+<div class="actions"><button class="main" id="go">Review document</button><button id="sample">Load the sample contract</button><button id="replay">Watch a recorded run (no key)</button></div></section>
 <section class="box"><h2>Agents at work</h2><ul id="log" aria-live="polite"><li class="meta">Nothing running yet.</li></ul></section>
 </div>
 <section id="results"></section>
@@ -51,22 +51,33 @@ function log(e){const li=el('li');li.append(el('span','who',e.agent+' '));
   li.append(el('span',cls,(e.type==='evidence'?(e.ok?'Verified: ':'Rejected: ')+e.title+'. ':'')+e.text));
   $('log').append(li);$('log').scrollTop=$('log').scrollHeight}
 const GROUPS=[['confirmed','Confirmed: survived the evidence check and the challenge'],['needs_human','For you to decide: the agents could not settle it'],['refuted','Discarded: the document itself disproves them']];
-function show(e){const box=$('results');box.replaceChildren();
+function show(e,recorded){const box=$('results');box.replaceChildren();
   if(e.incomplete.length)box.append(el('p','warn','Incomplete review. These agents failed: '+e.incomplete.join(', ')));
   if(!e.cases.length)box.append(el('p','','No finding passed the evidence check.'));
   for(const[state,title]of GROUPS){const list=e.cases.filter(c=>c.status===state);if(!list.length)continue;
     box.append(el('h2','group',title+' ('+list.length+')'));
     for(const c of list){const f=c.finding,n=el('article','case');
       const where=c.lines[0]===c.lines[1]?'line '+c.lines[0]:'lines '+c.lines.join('-');
-      n.append(el('div','meta',`${f.severity} severity, ${where}, found by ${c.supporters.join(' and ')}`),el('h3','',f.title),el('blockquote','',f.quote),el('p','',f.why));
+      n.append(el('div','meta',`${f.severity} severity, ${where}, found by ${c.supporters.join(' and ')}`),el('h3','',f.title),el('blockquote','',f.quote),...c.related.map(q=>el('blockquote','',q)),el('p','',f.why));
       if(f.calculation)n.append(el('p','ok',`Checked: ${f.calculation} = ${f.claimed_result}`));
       if(f.ask)n.append(el('p','','Ask for: '+f.ask));
       n.append(el('p','meta','Challenger: '+c.rationale));
       const a=el('div','actions');for(const[label,useful]of[['Useful',true],['Not useful',false]]){const b=el('button','',label);
         b.onclick=async()=>{const r=await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:e.run,case_id:c.id,useful})});
           a.replaceChildren(el('span','meta',r.ok?'Saved. Reviewers that people keep dismissing lose the power to confirm on their own.':'Could not save your answer.'))};a.append(b)}
-      n.append(a);box.append(n)}}
+      if(!recorded)n.append(a);box.append(n)}}
   box.append(el('p','meta',`${e.calls} model calls in this review.`))}
+function handle(e,recorded){
+  if(e.type==='result')show(e,recorded);
+  else if(e.type==='error')log({type:'warning',agent:'quorum',text:e.text});
+  else if(e.type==='plan')log({type:'step',agent:'planner',text:`${e.plan.document_type}. Protecting: ${e.plan.reader_role}`});
+  else log(e)}
+$('replay').onclick=async()=>{const buttons=[$('go'),$('sample'),$('replay')];buttons.forEach(b=>b.disabled=true);
+  $('log').replaceChildren();$('results').replaceChildren();
+  try{const r=await(await fetch('/api/recorded')).json();$('doc').value=r.document;
+    log({type:'step',agent:'recording',text:`Real run from ${r.date}, replayed at its original speed. Nothing is being called now.`});
+    let last=0;for(const[t,e]of r.events){await new Promise(done=>setTimeout(done,(t-last)*1000));last=t;handle(e,true)}
+  }catch(x){log({type:'warning',agent:'quorum',text:'Could not load the recording.'})}finally{buttons.forEach(b=>b.disabled=false)}};
 $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('log').replaceChildren();$('results').replaceChildren();
   const fail=t=>log({type:'warning',agent:'quorum',text:t});
   try{const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:$('doc').value,provider:$('prov').value,api_key:$('key').value})});
@@ -74,8 +85,7 @@ $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('log').replaceChildr
     const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='',finished=false;
     for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;let i;
       while((i=buf.indexOf('\n'))>=0){const e=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);
-        if(e.type==='result'){finished=true;show(e)}else if(e.type==='error'){finished=true;fail(e.text)}
-        else if(e.type==='plan')log({type:'step',agent:'planner',text:`${e.plan.document_type}. Protecting: ${e.plan.reader_role}`});else log(e)}}
+        if(e.type==='result'||e.type==='error')finished=true;handle(e)}}
     if(!finished)fail('The review stopped before finishing. Try again.')
   }catch(x){fail('Connection lost. Try again.')}finally{b.disabled=false}};
 </script></body></html>

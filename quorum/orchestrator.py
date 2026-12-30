@@ -27,18 +27,24 @@ reader_role is the party who needs protection. Each focus is one sentence on wha
 REVIEWER = """You are the {name} reviewer. You protect the {role} in this {kind}. Your scope: {scope}.
 This time look especially at: {focus}
 {guard}
-Schema: {{"findings": [{{"title": str, "severity": "high"|"medium"|"low", "quote": str, "why": str, "ask": str,
-"calculation": str, "claimed_result": number|null}}]}}
-Rules: at most 5 findings and only real problems; an empty list is a good answer. "quote" is copied literally from
+Schema: {{"findings": [{{"title": str, "severity": "high"|"medium"|"low",
+"kind": "present"|"missing", "quote": str, "why": str, "ask": str, "calculation": str, "claimed_result": number|null}}]}}
+Rules: at most 5 findings, and only terms that could cost the {role} money, time or rights. Terms that treat both
+parties alike are not findings, and an empty list is a good answer. "kind" is "missing" when the problem is something the
+document does not say, and "present" when it is something it does say. "quote" is copied literally from
 one passage of the document. "ask" is the change to request. When a figure matters, put the arithmetic in
 "calculation" (numbers and + - * / only) and its result in "claimed_result"; otherwise use "" and null.
 A program checks quotes and arithmetic, and whatever fails is discarded."""
 
 CHALLENGER = f"""You are the challenger. Other agents raised these findings and your job is to break them: look for
 passages that already solve the problem, misreadings and exaggeration. {GUARD}
-Schema: {{"challenges": [{{"id": int, "stance": "uphold"|"refute"|"uncertain", "reason": str, "counter_quote": str}}]}}
+Schema: {{"challenges": [{{"id": int, "stance": "uphold"|"refute"|"uncertain", "reason": str, "counter_quote": str,
+"same_as": int|null}}]}}
 Return one entry per finding. To refute you must copy in counter_quote the literal passage that disproves it; a
-program checks it. Uphold when you tried and could not break the finding."""
+program checks it. Judge from the reader's side. Answer "uncertain" when the finding is accurate but the term treats both parties alike,
+favours the reader, or is only a nice-to-have. Being common in such contracts does not excuse a one-sided term:
+uphold those, and everything else that matters and that you tried and could not break. If a finding describes the same underlying problem as one with
+a lower id (for example, the two halves of one contradiction), put that id in same_as; otherwise null."""
 
 
 def _wrap(document: str) -> str:
@@ -66,6 +72,20 @@ def merge(found: list[tuple[str, Finding, tuple[int, int]]], document: str) -> l
     return cases
 
 
+def join_duplicates(cases: list[Case], answers: dict[int, Challenge]) -> list[Case]:
+    """Fold a case into the earlier one the challenger points to. Both quotes stay visible."""
+    kept: dict[int, Case] = {}
+    for case in cases:
+        answer = answers.get(case.id)
+        target = kept.get(answer.same_as) if answer and answer.same_as else None
+        if target is None or answer.stance != answers[target.id].stance:
+            kept[case.id] = case
+            continue
+        target.supporters += [r for r in case.supporters if r not in target.supporters]
+        target.related.append(case.finding.quote)
+    return list(kept.values())
+
+
 def decide(case: Case, challenge: Challenge | None, document: str, memory: Memory) -> None:
     """The verdict is a rule, not another opinion. When in doubt the case goes to a person."""
     if challenge is None:
@@ -83,6 +103,9 @@ def decide(case: Case, challenge: Challenge | None, document: str, memory: Memor
             case.status, case.rationale = "refuted", f"Line {lines[0]}: {challenge.reason}"
     elif challenge.stance == "uncertain":
         case.status, case.rationale = "needs_human", challenge.reason
+    elif case.finding.kind == "missing":
+        case.status = "needs_human"
+        case.rationale = f"An omission cannot be proven with a quote: {challenge.reason}"
     elif all(memory.is_unreliable(r) for r in case.supporters):
         case.status = "needs_human"
         case.rationale = f"Upheld, but people have often dismissed this reviewer: {challenge.reason}"
@@ -160,13 +183,14 @@ async def review(document: str, llm: LLM, memory: Memory, run: str) -> AsyncIter
         slot = len(REVIEWERS) + 1
         yield {"type": "step", "agent": "challenger", "model": llm.model_name(slot),
                "text": f"Trying to break {len(cases)} finding(s)"}
-        listing = "\n".join(f'{c.id}. {c.finding.model_dump_json(include={"title", "quote", "why"})}' for c in cases)
+        listing = "\n".join(f'{c.id}. {c.finding.model_dump_json(include={"title", "kind", "quote", "why"})}' for c in cases)
         answers: dict[int, Challenge] = {}
         try:
             result = await ask(llm, slot, CHALLENGER, f"{body}\n\nFindings:\n{listing}", Challenges)
             answers = {c.id: c for c in result.challenges}
         except AgentError as e:
             yield {"type": "warning", "agent": "challenger", "text": f"{e} Everything goes to a person."}
+        cases = join_duplicates(cases, answers)
         for case in cases:
             decide(case, answers.get(case.id), document, memory)
             memory.remember_case(run, case.id, case.supporters)

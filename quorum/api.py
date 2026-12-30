@@ -19,7 +19,7 @@ MAX_CHARS = 40_000
 MAX_CALLS = 20
 
 app = FastAPI(title="Quorum", docs_url="/docs")
-memory = Memory(os.environ.get("QUORUM_DB", "quorum.db"))
+memory = Memory(os.environ.get("QUORUM_DB") or ("/tmp/quorum.db" if os.environ.get("VERCEL") else "quorum.db"))
 
 
 class ReviewIn(BaseModel):
@@ -48,6 +48,12 @@ def status() -> dict:
 @app.get("/api/sample")
 def sample() -> dict:
     return {"document": (ROOT.parent / "samples" / "maintenance_contract.txt").read_text(encoding="utf-8")}
+
+
+@app.get("/api/recorded")
+def recorded() -> dict:
+    """A real run saved by scripts/record.py, so the agents can be seen working without a key."""
+    return json.loads((ROOT.parent / "samples" / "recorded_run.json").read_text(encoding="utf-8"))
 
 
 @app.post("/api/review")

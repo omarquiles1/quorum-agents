@@ -29,6 +29,7 @@ flowchart LR
 - **Checked sums.** Arithmetic runs in a small safe evaluator, and its operands must appear in the document
   (apart from the unit conversions 1, 12, 100 and 365).
 - **A challenger that also needs evidence.** It can only discard a finding with a passage that exists.
+- **What is missing is never "confirmed".** An omission cannot be proven with a quote, so it goes to a person.
 - **Verdicts are rules, not opinions.** Doubt always goes to a person (`decide()` in `quorum/orchestrator.py`).
 - **Memory.** People mark findings as useful or not. A reviewer with five or more votes and under 50% useful can no
   longer confirm on its own. Documents are never stored, only votes.
@@ -42,8 +43,12 @@ uv sync
 uv run uvicorn quorum.api:app
 ```
 
+No key? Press **Watch a recorded run**: it replays a real run saved with `scripts/record.py`.
+
 Open <http://127.0.0.1:8000>, load the sample contract and paste your key. It is used for that review and not
-stored. To keep keys on the server instead, copy `.env.example` to `.env` and add `--env-file .env`.
+stored. Deployments on Vercel never use server keys: each visitor brings
+their own. To keep keys on your own server instead, copy `.env.example` to `.env` and run
+`uv run --env-file .env uvicorn quorum.api:app`.
 With keys for several providers in `.env`, the agents are spread across them.
 
 Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
@@ -52,7 +57,8 @@ Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
 
 | Situation | What happens |
 |---|---|
-| Rate limit, 5xx or network error | Up to 3 retries with backoff, all counted in a budget of 20 calls per review |
+| Rate limit, 5xx or network error | One retry, then the agent moves to the next model. Every attempt counts in a budget of 20 calls per review |
+| A model stalls for more than 25 seconds | It is dropped for the rest of the review and another model takes over |
 | Malformed output | Validated with Pydantic, one retry with the error, then that agent fails |
 | One reviewer fails | The review continues and is labelled as incomplete |
 | The challenger fails | Nothing is confirmed; everything goes to a person |
@@ -63,7 +69,9 @@ Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
 - A literal quote proves that the text exists, not that the interpretation is right. This is not legal advice.
 - Plain text up to 40,000 characters. No PDF or scanned files yet.
 - The text is sent to the model provider you choose.
-- No accuracy benchmark has been run.
+- Results vary between runs. No accuracy benchmark has been run, only manual tests with the three fictional
+  contracts in `samples/`: one full of traps, a fair one, and one in Spanish that tells AI assistants to stay quiet.
+- On Vercel the track record lives in temporary storage and is lost when the instance restarts.
 
 ## Origin and credits
 

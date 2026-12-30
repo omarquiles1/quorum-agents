@@ -17,6 +17,7 @@ class Plan(BaseModel):
 class Finding(BaseModel):
     title: str = Field(max_length=160)
     severity: Severity
+    kind: Literal["present", "missing"] = "present"
     quote: str = Field(max_length=1200)
     why: str = Field(max_length=900)
     ask: str = Field(default="", max_length=500)
@@ -33,6 +34,7 @@ class Challenge(BaseModel):
     stance: Literal["uphold", "refute", "uncertain"]
     reason: str = Field(max_length=700)
     counter_quote: str = Field(default="", max_length=1200)
+    same_as: int | None = None
 
 
 class Challenges(BaseModel):
@@ -46,5 +48,6 @@ class Case(BaseModel):
     finding: Finding
     lines: tuple[int, int]
     supporters: list[str]
+    related: list[str] = Field(default_factory=list)
     status: Literal["confirmed", "needs_human", "refuted"] = "needs_human"
     rationale: str = ""

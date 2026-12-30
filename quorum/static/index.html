@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quorum: agents that have to prove it</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#17211c;--soft:#5b6a62;--line:#d9dfda;--accent:#0d6b4f;--bad:#a8321f;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#121714;--card:#1b221e;--ink:#e9efeb;--soft:#a3b1a9;--line:#323c36;--accent:#5fcfa6;--bad:#ff9280;--warn:#f0bd5e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:28px 20px 60px}h1{margin:0;font-size:30px}h2{font-size:18px;margin:0 0 10px}
+.lead{color:var(--soft);max-width:70ch;margin:6px 0 22px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+textarea,input,select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit}
+textarea{height:330px;font:13px/1.55 ui-monospace,monospace;resize:vertical}label{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
+.row{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#log{list-style:none;margin:0;padding:0;font-size:14px;max-height:480px;overflow:auto}#log li{padding:7px 0;border-bottom:1px solid var(--line)}
+.who{font-weight:600}.model{color:var(--soft);font-size:12px}.ok{color:var(--accent)}.no{color:var(--bad)}.warn{color:var(--warn)}
+#results{margin-top:24px}.case{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.case h3{margin:4px 0 8px;font-size:18px}.meta{font-size:13px;color:var(--soft)}
+blockquote{margin:10px 0;padding:8px 12px;background:var(--bg);border-radius:6px;font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+.case p{margin:8px 0}.group{margin:26px 0 10px}
+</style>
+</head>
+<body><main>
+<h1>Quorum</h1>
+<p class="lead">Three agents review your contract independently. Every finding must quote the document word for word, a program checks quotes and sums, and a fourth agent tries to prove each one wrong. Not legal advice.</p>
+<div class="grid">
+<section class="box"><h2>Document</h2>
+<textarea id="doc" aria-label="Document text" placeholder="Paste a contract or a quote"></textarea>
+<div class="row"><div><label for="prov">Provider</label><select id="prov"></select></div>
+<div><label for="key" id="keylabel">API key</label><input id="key" type="password" autocomplete="off"></div></div>
+<div class="actions"><button class="main" id="go">Review document</button><button id="sample">Load the sample contract</button></div></section>
+<section class="box"><h2>Agents at work</h2><ul id="log" aria-live="polite"><li class="meta">Nothing running yet.</li></ul></section>
+</div>
+<section id="results"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+let status={};
+fetch('/api/status').then(r=>r.json()).then(s=>{status=s;for(const p of s.providers)$('prov').append(new Option(p,p));
+  $('keylabel').textContent=s.server_providers.length?'API key (optional, the server has one)':'API key (used for this review, never stored)'});
+$('sample').onclick=async()=>{$('doc').value=(await(await fetch('/api/sample')).json()).document};
+function log(e){const li=el('li');li.append(el('span','who',e.agent+' '));
+  if(e.model)li.append(el('span','model',e.model+' '));
+  const cls=e.type==='evidence'?(e.ok?'ok':'no'):e.type==='warning'?'warn':'';
+  li.append(el('span',cls,(e.type==='evidence'?(e.ok?'Verified: ':'Rejected: ')+e.title+'. ':'')+e.text));
+  $('log').append(li);$('log').scrollTop=$('log').scrollHeight}
+const GROUPS=[['confirmed','Confirmed: survived the evidence check and the challenge'],['needs_human','For you to decide: the agents could not settle it'],['refuted','Discarded: the document itself disproves them']];
+function show(e){const box=$('results');box.replaceChildren();
+  if(e.incomplete.length)box.append(el('p','warn','Incomplete review. These agents failed: '+e.incomplete.join(', ')));
+  if(!e.cases.length)box.append(el('p','','No finding passed the evidence check.'));
+  for(const[state,title]of GROUPS){const list=e.cases.filter(c=>c.status===state);if(!list.length)continue;
+    box.append(el('h2','group',title+' ('+list.length+')'));
+    for(const c of list){const f=c.finding,n=el('article','case');
+      const where=c.lines[0]===c.lines[1]?'line '+c.lines[0]:'lines '+c.lines.join('-');
+      n.append(el('div','meta',`${f.severity} severity, ${where}, found by ${c.supporters.join(' and ')}`),el('h3','',f.title),el('blockquote','',f.quote),el('p','',f.why));
+      if(f.calculation)n.append(el('p','ok',`Checked: ${f.calculation} = ${f.claimed_result}`));
+      if(f.ask)n.append(el('p','','Ask for: '+f.ask));
+      n.append(el('p','meta','Challenger: '+c.rationale));
+      const a=el('div','actions');for(const[label,useful]of[['Useful',true],['Not useful',false]]){const b=el('button','',label);
+        b.onclick=async()=>{const r=await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:e.run,case_id:c.id,useful})});
+          a.replaceChildren(el('span','meta',r.ok?'Saved. Reviewers that people keep dismissing lose the power to confirm on their own.':'Could not save your answer.'))};a.append(b)}
+      n.append(a);box.append(n)}}
+  box.append(el('p','meta',`${e.calls} model calls in this review.`))}
+$('go').onclick=async()=>{const b=$('go');b.disabled=true;$('log').replaceChildren();$('results').replaceChildren();
+  const fail=t=>log({type:'warning',agent:'quorum',text:t});
+  try{const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:$('doc').value,provider:$('prov').value,api_key:$('key').value})});
+    if(!r.ok){const d=(await r.json()).detail;fail(typeof d==='string'?d:`Paste between 80 and ${status.max_chars} characters.`);return}
+    const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='',finished=false;
+    for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;let i;
+      while((i=buf.indexOf('\n'))>=0){const e=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);
+        if(e.type==='result'){finished=true;show(e)}else if(e.type==='error'){finished=true;fail(e.text)}
+        else if(e.type==='plan')log({type:'step',agent:'planner',text:`${e.plan.document_type}. Protecting: ${e.plan.reader_role}`});else log(e)}}
+    if(!finished)fail('The review stopped before finishing. Try again.')
+  }catch(x){fail('Connection lost. Try again.')}finally{b.disabled=false}};
+</script></body></html>

@@ -16,7 +16,7 @@ SAMPLES = Path(__file__).parents[1] / "samples"
 
 async def main() -> None:
     document = (SAMPLES / "maintenance_contract.txt").read_text(encoding="utf-8")
-    budget, start, events = Budget(20), time.monotonic(), []
+    budget, start, events = Budget(45), time.monotonic(), []
     async with httpx.AsyncClient(timeout=120) as client:
         async for event in review(document, HttpLLM(server_keys(), budget, client), Memory(":memory:"), "recorded"):
             if event["type"] == "result":

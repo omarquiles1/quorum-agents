@@ -24,15 +24,42 @@ flowchart LR
 
 ## What makes it different
 
+- **A checklist with a legal basis.** The reviewers' scopes follow the Annex of EU Directive 93/13/EEC on unfair terms.
+- **Section by section.** Long documents are split, because models skip clauses when they read everything at once.
 - **Literal evidence.** Each finding carries a quote that code looks up in the document. If it is not there, the
   agent gets the reason and one chance to repair it. Then the finding is dropped.
 - **Checked sums.** Arithmetic runs in a small safe evaluator, and its operands must appear in the document
   (apart from the unit conversions 1, 12, 100 and 365).
-- **A challenger that also needs evidence.** It can only discard a finding with a passage that exists.
+- **A challenger that also needs evidence.** It can only discard a finding by quoting a different passage that exists,
+  and it can never discard a sum that code has checked.
 - **What is missing is never "confirmed".** An omission cannot be proven with a quote, so it goes to a person.
 - **Verdicts are rules, not opinions.** Doubt always goes to a person (`decide()` in `quorum/orchestrator.py`).
 - **Memory.** People mark findings as useful or not. A reviewer with five or more votes and under 50% useful can no
   longer confirm on its own. Documents are never stored, only votes.
+
+## Measured results
+
+Ten stretches of 60 sentences from real terms of service (UNFAIR-ToS test split, CC BY 4.0), where legal experts
+labelled 80 sentences as potentially unfair. One run on 30 December 2026 with two small Gemini models.
+
+| System | Labelled sentences found | Share of flagged sentences that are labelled | Model calls |
+|---|---|---|---|
+| One model, one call, same checklist | 27 of 80 (34%) | 27 of 50 (54%) | 14 |
+| Quorum before the checklist and sections | 22 of 80 (28%) | 22 of 60 (37%) | 69 |
+| Quorum now, confirmed or for a person to decide | 58 of 80 (72%) | 58 of 140 (41%) | 154 |
+| Quorum now, confirmed only | 38 of 80 (48%) | 38 of 87 (44%) | same run |
+
+Quorum finds about twice as many as a single call, but it uses eleven times more calls and flags more sentences
+that the experts did not label. Some of those are outside the eight labelled categories, such as broad content
+licences; others are false alarms. It still misses more than one in four.
+
+Choices were made on six validation stretches and the test split was run once per system. The sample is small, results
+vary between runs, and the public dataset may have been in the models' training data. Afterwards, two rules were added
+on what the challenger may discard; it had discarded nothing in the test run, so they do not change these figures.
+
+Reproduce it with `uv run --env-file .env python -m benchmark.run --split test --documents 10`, adding
+`--system single` for the baseline, with `QUORUM_GEMINI_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite`. Raw
+results are in `benchmark/results/`, and the sources behind each decision in [docs/REFERENCES.md](docs/REFERENCES.md).
 
 ## Run it
 
@@ -57,7 +84,9 @@ Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
 
 | Situation | What happens |
 |---|---|
-| Rate limit, 5xx or network error | One retry, then the agent moves to the next model. Every attempt counts in a budget of 20 calls per review |
+| Per-minute rate limit | That model rests for as long as the provider asks and another one takes the work |
+| Daily quota used up | The model is dropped for the rest of the review |
+| 5xx or network error | One retry, then the agent moves to the next model. Every attempt counts in a budget of 45 calls per review |
 | A model stalls for more than 25 seconds | It is dropped for the rest of the review and another model takes over |
 | Malformed output | Validated with Pydantic, one retry with the error, then that agent fails |
 | One reviewer fails | The review continues and is labelled as incomplete |
@@ -69,8 +98,9 @@ Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
 - A literal quote proves that the text exists, not that the interpretation is right. This is not legal advice.
 - Plain text up to 40,000 characters. No PDF or scanned files yet.
 - The text is sent to the model provider you choose.
-- Results vary between runs. No accuracy benchmark has been run, only manual tests with the three fictional
+- Results vary between runs, and the benchmark above is small and in English only. Other tests used the three fictional
   contracts in `samples/`: one full of traps, a fair one, and one in Spanish that tells AI assistants to stay quiet.
+- With a free API key, a long document can take a minute or more because of per-minute limits.
 - On Vercel the track record lives in temporary storage and is lost when the instance restarts.
 
 ## Origin and credits

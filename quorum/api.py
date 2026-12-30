@@ -16,7 +16,7 @@ from .orchestrator import REVIEWERS, review
 
 ROOT = Path(__file__).parent
 MAX_CHARS = 40_000
-MAX_CALLS = 20
+MAX_CALLS = 45
 
 app = FastAPI(title="Quorum", docs_url="/docs")
 memory = Memory(os.environ.get("QUORUM_DB") or ("/tmp/quorum.db" if os.environ.get("VERCEL") else "quorum.db"))

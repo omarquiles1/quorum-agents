@@ -31,9 +31,13 @@ class Script:
     def model_name(self, slot):
         return f"fake/{slot}"
 
+    @staticmethod
+    def reviewer(system):
+        return next((n for n, r in enumerate(orchestrator.REVIEWERS, 1) if f"the {r} reviewer" in system), None)
+
     async def complete(self, slot, system, user):
         role = ["planner", "money", "commitment", "risk", "challenger"][
-            4 if "challenger" in system[:30] else slot]
+            4 if "challenger" in system[:30] else self.reviewer(system) or slot]
         self.seen.append((role, user))
         answer = self.answers.get(role, {"findings": []})
         if isinstance(answer, list):
@@ -175,11 +179,13 @@ def reply(code, text="{}"):
 def test_rate_limit_is_retried_but_a_bad_key_is_not(monkeypatch):
     codes = [429, 200]
     _, llm = http(monkeypatch, lambda r: reply(codes.pop(0)))
-    assert llm.budget.used == 2 and not llm.down
+    assert llm.budget.used == 1 and not llm.down  # a refused call is not charged
     with pytest.raises(AgentError, match="rejected the API key"):
         http(monkeypatch, lambda r: reply(401))
     with pytest.raises(AgentError, match="budget"):
-        http(monkeypatch, lambda r: reply(429), limit=1)
+        http(monkeypatch, lambda r: reply(500), limit=1)
+    with pytest.raises(AgentError, match="rate limited"):  # a limit that never clears must not loop forever
+        http(monkeypatch, lambda r: reply(429))
 
 
 def test_stalled_model_is_replaced_and_not_asked_again(monkeypatch):
@@ -252,3 +258,61 @@ def test_recording_is_a_finished_run_whose_quotes_exist():
     result = data["events"][-1][1]
     assert result["type"] == "result" and result["cases"]
     assert all(locate_quote(data["document"], c["finding"]["quote"]) for c in result["cases"])
+
+
+def test_sections_keep_every_character_and_stay_bounded():
+    for size in (10, 200, 5000):
+        text = "".join(f"clause {i} says something\n" for i in range(size))
+        parts = orchestrator.sections(text)
+        assert "".join(parts) == text and len(parts) <= orchestrator.MAX_SECTIONS
+
+
+def test_long_documents_are_reviewed_by_section_and_a_lost_part_is_reported():
+    document = DOC + "".join(f"8.{i} This clause has no effect on anybody.\n" for i in range(60))
+    parts = len(orchestrator.sections(document))
+    assert parts > 1
+    llm = Script(planner=PLAN, money=[AgentError("down")] + [{"findings": [finding(TOTAL)]}] * (parts - 1),
+                 challenger={"challenges": [{"id": 1, "stance": "uphold", "reason": "ok"}]})
+    result = run(llm, document=document)[-1]
+    assert result["incomplete"] == ["money"] and len(result["cases"]) == 1
+
+
+def limited(text, answers):
+    """A client whose first call per model is refused with this 429 text."""
+    seen = []
+
+    def handler(request):
+        model = json.loads(request.content)["model"]
+        seen.append(model)
+        if seen.count(model) == 1:
+            return httpx.Response(429, text=text)
+        return httpx.Response(200, json={"choices": [{"message": {"content": answers}}]})
+
+    return httpx.AsyncClient(transport=httpx.MockTransport(handler)), seen
+
+
+def test_per_minute_limit_rests_the_model_instead_of_dropping_it():
+    client, seen = limited("PerMinute retry in 0.01s", "{}")
+    llm = HttpLLM({"gemini": "k"}, Budget(3), client)
+    assert asyncio.run(llm.complete(0, "s", "u")) == "{}"
+    assert not llm.down and llm.budget.used == 1 and len(seen) > 1
+
+
+def test_daily_limit_drops_the_model():
+    client, _ = limited("GenerateRequestsPerDayPerProject retry in 1s", "{}")
+    llm = HttpLLM({"gemini": "k"}, Budget(9), client)
+    with pytest.raises(AgentError):
+        asyncio.run(llm.complete(0, "s", "u"))
+    assert len(llm.down) == len(llm.route)
+
+
+@pytest.mark.parametrize("quote, calculation, counter, expected", [
+    (TOTAL, "185 * 2 * 12", "OTHER", "needs_human"),  # code already proved the sum
+    (TOTAL, "", "annual fee of 4,840 EUR", "needs_human"),  # its own words are no counter-proof
+    (TOTAL, "", "OTHER", "refuted"),
+])
+def test_what_the_challenger_may_discard(quote, calculation, counter, expected):
+    counter = DOC.splitlines()[14] if counter == "OTHER" else counter
+    case = Case(id=1, finding=Finding(**finding(quote, calculation=calculation)), lines=(10, 10), supporters=["money"])
+    orchestrator.decide(case, Challenge(id=1, stance="refute", reason="r", counter_quote=counter), DOC, Memory(":memory:"))
+    assert case.status == expected

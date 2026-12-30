@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+MAX_FINDINGS = 12
 Severity = Literal["high", "medium", "low"]
 
 
@@ -26,7 +27,12 @@ class Finding(BaseModel):
 
 
 class Findings(BaseModel):
-    findings: list[Finding] = Field(default_factory=list, max_length=8)
+    findings: list[Finding] = Field(default_factory=list)
+
+    @field_validator("findings", mode="before")
+    @classmethod
+    def _cap(cls, value):
+        return value[:MAX_FINDINGS] if isinstance(value, list) else value
 
 
 class Challenge(BaseModel):

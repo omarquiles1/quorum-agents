@@ -7,222 +7,143 @@
    {
     "type": "step",
     "agent": "planner",
-    "model": "gemini/gemini-3-flash-preview",
+    "model": "gemini/gemini-3.5-flash-lite",
     "text": "Reading the document"
    }
   ],
   [
-   5.1,
+   1.2,
    {
     "type": "plan",
     "plan": {
      "document_type": "Lift Maintenance Service Agreement",
-     "reader_role": "Residents' Association of 14 Harbour Street (the Client)",
+     "reader_role": "The Client (Residents' Association of 14 Harbour Street)",
      "focus": {
-      "money": "Verify the pricing discrepancy between the monthly rates and the total annual fee, and review the Provider's right to change fees at any time via their website.",
-      "commitment": "Review the long five-year term and the 180-day renewal notice requirement, noting the high 80% penalty for early termination by the Client.",
-      "risk": "Assess the severe liability limitation of 200 EUR per year and the contradiction between 'no additional cost' call-outs and the 95 EUR hourly rate for night visits."
+      "money": "Examine the automatic fee revisions, high late payment surcharges, costs for spare parts, and expensive night-time call-out rates.",
+      "commitment": "Review the long five-year initial duration, automatic five-year renewals, strict 180-day notice period, and heavy early termination penalties.",
+      "risk": "Scrutinize the extremely low liability cap of 200 EUR for the Provider alongside the asymmetric termination rights that favor the Provider."
      }
     }
    }
   ],
   [
-   5.1,
+   1.2,
    {
     "type": "step",
     "agent": "money",
-    "model": "gemini/gemini-3.5-flash-lite",
-    "text": "Reviewing"
-   }
-  ],
-  [
-   5.1,
-   {
-    "type": "step",
-    "agent": "commitment",
     "model": "gemini/gemini-3.1-flash-lite",
     "text": "Reviewing"
    }
   ],
   [
-   5.1,
+   1.2,
    {
     "type": "step",
-    "agent": "risk",
+    "agent": "commitment",
     "model": "gemini/gemini-3-flash-preview",
     "text": "Reviewing"
    }
   ],
   [
-   6.9,
-   {
-    "type": "evidence",
-    "agent": "commitment",
-    "ok": true,
-    "title": "Excessive Term Duration",
-    "text": "Quote found on line 15"
-   }
-  ],
-  [
-   6.9,
-   {
-    "type": "evidence",
-    "agent": "commitment",
-    "ok": true,
-    "title": "Unreasonable Termination Notice Period",
-    "text": "Quote found on line 16"
-   }
-  ],
-  [
-   6.9,
-   {
-    "type": "evidence",
-    "agent": "commitment",
-    "ok": true,
-    "title": "Punitive Early Termination Fee",
-    "text": "Quote found on line 17"
-   }
-  ],
-  [
-   6.9,
-   {
-    "type": "evidence",
-    "agent": "commitment",
-    "ok": true,
-    "title": "Asymmetric Termination Rights",
-    "text": "Quote found on line 18"
-   }
-  ],
-  [
-   6.9,
-   {
-    "type": "evidence",
-    "agent": "commitment",
-    "ok": true,
-    "title": "Unilateral Price Increase",
-    "text": "Quote found on line 11"
-   }
-  ],
-  [
-   6.9,
+   1.2,
    {
     "type": "step",
-    "agent": "commitment",
-    "model": "gemini/gemini-3.1-flash-lite",
-    "text": "Done"
-   }
-  ],
-  [
-   9.3,
-   {
-    "type": "evidence",
-    "agent": "money",
-    "ok": false,
-    "title": "Pricing Discrepancy in Annual Fee",
-    "text": "The arithmetic is wrong: 185 * 2 * 12 = 4440, not 4840.0."
-   }
-  ],
-  [
-   9.3,
-   {
-    "type": "evidence",
-    "agent": "money",
-    "ok": true,
-    "title": "Unilateral Fee Increases via Website",
-    "text": "Quote found on line 11"
-   }
-  ],
-  [
-   9.3,
-   {
-    "type": "evidence",
-    "agent": "money",
-    "ok": true,
-    "title": "Excessive Late Payment Surcharge",
-    "text": "Quote found on line 12"
-   }
-  ],
-  [
-   9.3,
-   {
-    "type": "evidence",
-    "agent": "money",
-    "ok": true,
-    "title": "Disproportionate Termination Imbalance",
-    "text": "Quote found on line 18"
-   }
-  ],
-  [
-   9.3,
-   {
-    "type": "evidence",
-    "agent": "money",
-    "ok": true,
-    "title": "Extremely Low Limitation of Liability",
-    "text": "Quote found on line 25"
-   }
-  ],
-  [
-   9.3,
-   {
-    "type": "step",
-    "agent": "money",
+    "agent": "risk",
     "model": "gemini/gemini-3.5-flash-lite",
-    "text": "Repairing 1 finding(s)"
+    "text": "Reviewing"
    }
   ],
   [
-   10.0,
+   3.6,
    {
     "type": "evidence",
-    "agent": "risk",
-    "ok": true,
-    "title": "Severe Liability Limitation",
-    "text": "Quote found on line 25"
-   }
-  ],
-  [
-   10.0,
-   {
-    "type": "evidence",
-    "agent": "risk",
-    "ok": true,
-    "title": "Contradiction in Call-out Fees for Night Visits",
-    "text": "Quote found on line 7"
-   }
-  ],
-  [
-   10.0,
-   {
-    "type": "evidence",
-    "agent": "risk",
+    "agent": "commitment",
     "ok": true,
     "title": "Unilateral Fee Revision",
     "text": "Quote found on line 11"
    }
   ],
   [
-   10.0,
+   3.6,
    {
     "type": "evidence",
-    "agent": "risk",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Excessive Initial Duration",
+    "text": "Quote found on line 15"
+   }
+  ],
+  [
+   3.6,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": false,
+    "title": "Automatic Long-Term Renewal",
+    "text": "These operands are not in the document: [30.0]."
+   }
+  ],
+  [
+   3.6,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Heavy Early Termination Penalty",
+    "text": "Quote found on line 17"
+   }
+  ],
+  [
+   3.6,
+   {
+    "type": "evidence",
+    "agent": "commitment",
     "ok": true,
     "title": "Asymmetric Termination Rights",
     "text": "Quote found on line 18"
    }
   ],
   [
-   10.0,
+   3.6,
+   {
+    "type": "step",
+    "agent": "commitment",
+    "model": "gemini/gemini-3.5-flash-lite",
+    "text": "Repairing 1 finding(s)"
+   }
+  ],
+  [
+   7.0,
    {
     "type": "evidence",
     "agent": "risk",
     "ok": true,
-    "title": "Arithmetic Error in Annual Fee Calculation",
-    "text": "Quote found on line 10"
+    "title": "Extremely low liability cap for the Provider",
+    "text": "Quote found on line 25"
    }
   ],
   [
-   10.0,
+   7.0,
+   {
+    "type": "evidence",
+    "agent": "risk",
+    "ok": true,
+    "title": "Asymmetric termination rights favoring the Provider",
+    "text": "Quote found on line 18"
+   }
+  ],
+  [
+   7.0,
+   {
+    "type": "evidence",
+    "agent": "risk",
+    "ok": true,
+    "title": "Unilateral price revision by the Provider",
+    "text": "Quote found on line 11"
+   }
+  ],
+  [
+   7.0,
    {
     "type": "step",
     "agent": "risk",
@@ -231,17 +152,136 @@
    }
   ],
   [
-   10.1,
+   9.0,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Long Initial Duration",
+    "text": "Quote found on line 15"
+   }
+  ],
+  [
+   9.0,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Automatic Long-Term Renewal",
+    "text": "Quote found on line 16"
+   }
+  ],
+  [
+   9.0,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Heavy Early Termination Penalty",
+    "text": "Quote found on line 17"
+   }
+  ],
+  [
+   9.0,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Asymmetric Termination Rights",
+    "text": "Quote found on line 18"
+   }
+  ],
+  [
+   9.0,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Unilateral Fee Revision",
+    "text": "Quote found on line 11"
+   }
+  ],
+  [
+   9.0,
+   {
+    "type": "step",
+    "agent": "commitment",
+    "model": "gemini/gemini-3.5-flash-lite",
+    "text": "Done"
+   }
+  ],
+  [
+   33.4,
    {
     "type": "evidence",
     "agent": "money",
     "ok": true,
-    "title": "Pricing Discrepancy in Annual Fee",
+    "title": "Incorrect annual fee calculation",
     "text": "Quote found on line 10"
    }
   ],
   [
-   10.1,
+   33.4,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "Unilateral fee revisions without exit right",
+    "text": "Quote found on line 11"
+   }
+  ],
+  [
+   33.4,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "Excessive late payment surcharge",
+    "text": "Quote found on line 12"
+   }
+  ],
+  [
+   33.4,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "High early termination penalty",
+    "text": "Quote found on line 17"
+   }
+  ],
+  [
+   33.4,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "Asymmetric termination rights",
+    "text": "Quote found on line 18"
+   }
+  ],
+  [
+   33.4,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "Open-ended spare parts charges",
+    "text": "Quote found on line 21"
+   }
+  ],
+  [
+   33.4,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "High night-time call-out rates",
+    "text": "Quote found on line 29"
+   }
+  ],
+  [
+   33.4,
    {
     "type": "step",
     "agent": "money",
@@ -250,16 +290,16 @@
    }
   ],
   [
-   10.2,
+   33.4,
    {
     "type": "step",
     "agent": "challenger",
     "model": "gemini/gemini-3.5-flash-lite",
-    "text": "Trying to break 9 finding(s)"
+    "text": "Trying to break 10 finding(s)"
    }
   ],
   [
-   15.2,
+   44.1,
    {
     "type": "result",
     "run": "recorded",
@@ -267,12 +307,12 @@
      {
       "id": 1,
       "finding": {
-       "title": "Pricing Discrepancy in Annual Fee",
+       "title": "Incorrect annual fee calculation",
        "severity": "high",
        "kind": "present",
        "quote": "The monthly fee is 185 EUR per lift, for two lifts, giving a total annual fee of 4,840 EUR.",
-       "why": "The stated total annual fee does not match the correct calculation based on the monthly fee per lift for two lifts over 12 months.",
-       "ask": "Correct the total annual fee to reflect the correct calculation of 4,440 EUR.",
+       "why": "The stated annual fee does not match the monthly cost multiplied by two lifts and twelve months.",
+       "ask": "Correct the annual fee to reflect the actual calculation of 4,440 EUR.",
        "calculation": "185 * 2 * 12",
        "claimed_result": 4440.0
       },
@@ -281,22 +321,21 @@
        10
       ],
       "supporters": [
-       "money",
-       "risk"
+       "money"
       ],
       "related": [],
       "status": "confirmed",
-      "rationale": "The calculation (185 EUR * 2 lifts * 12 months = 4,440 EUR) does not match the stated total of 4,840 EUR."
+      "rationale": "The mathematical calculation is indeed incorrect: 185 EUR * 2 lifts * 12 months = 4,440 EUR, but the contract states 4,840 EUR."
      },
      {
       "id": 2,
       "finding": {
-       "title": "Unilateral Fee Increases via Website",
+       "title": "Unilateral Fee Revision",
        "severity": "high",
        "kind": "present",
-       "quote": "The Provider may revise the fee at any time by giving notice on its website.",
-       "why": "Allows the Provider to change prices at any time without direct individual notification or Client consent, posing an unpredictable financial risk.",
-       "ask": "Remove the right to revise fees via website notice, and require mutual written agreement for any price changes with at least 30 days prior notice.",
+       "quote": "2.2 The Provider may revise the fee at any time by giving notice on its website.",
+       "why": "The Provider can change the pricing unilaterally at any time without direct consent or sufficient notice, exposing the Client to unexpected cost increases.",
+       "ask": "Amend the agreement to require mutual written agreement or at least 60 days' prior direct written notice for any fee adjustments.",
        "calculation": "",
        "claimed_result": null
       },
@@ -305,25 +344,25 @@
        11
       ],
       "supporters": [
-       "money",
        "commitment",
+       "money",
        "risk"
       ],
       "related": [],
       "status": "confirmed",
-      "rationale": "The clause allows unilateral price changes via website notice without requiring direct consent or individual notice."
+      "rationale": "The provider can unilaterally change prices at any time via a website notice, which is unfair to the client."
      },
      {
       "id": 3,
       "finding": {
-       "title": "Excessive Term Duration",
+       "title": "Excessive Initial Duration",
        "severity": "high",
        "kind": "present",
        "quote": "3.1 This agreement lasts for 5 years from the date of signature.",
-       "why": "A five-year lock-in period is unreasonable for lift maintenance, limiting the Association's ability to switch providers if performance is poor.",
-       "ask": "Reduce the initial term to 12 months with annual rolling renewals.",
-       "calculation": "",
-       "claimed_result": null
+       "why": "A five-year initial lock-in period is unreasonably long for lift maintenance and binds the Client for an excessive duration.",
+       "ask": "Reduce the initial duration of the agreement to 1 year.",
+       "calculation": "1+4",
+       "claimed_result": 5.0
       },
       "lines": [
        15,
@@ -334,19 +373,19 @@
       ],
       "related": [],
       "status": "confirmed",
-      "rationale": "A 5-year initial lock-in period is long and rigid for a maintenance contract."
+      "rationale": "A 5-year initial lock-in period is long and burdensome for the client."
      },
      {
       "id": 4,
       "finding": {
-       "title": "Unreasonable Termination Notice Period",
+       "title": "Automatic Long-Term Renewal",
        "severity": "high",
        "kind": "present",
        "quote": "3.2 It renews automatically for further periods of 5 years unless the Client gives written notice at least 180 days before expiry.",
-       "why": "A six-month notice requirement for a renewal is excessively long and creates a high risk of accidental lock-in.",
-       "ask": "Reduce the notice period to 30 days.",
-       "calculation": "",
-       "claimed_result": null
+       "why": "The contract locks the Client into continuous 5-year renewal blocks backed by an unusually long 180-day notice period.",
+       "ask": "Change renewal to an annual term with a 30-day notice period.",
+       "calculation": "180/6",
+       "claimed_result": 30.0
       },
       "lines": [
        16,
@@ -357,17 +396,17 @@
       ],
       "related": [],
       "status": "confirmed",
-      "rationale": "Requiring 180 days written notice to prevent automatic renewal of a 5-year term is exceptionally burdensome."
+      "rationale": "The automatic 5-year renewal with a 180-day notice period restricts the client excessively."
      },
      {
       "id": 5,
       "finding": {
-       "title": "Punitive Early Termination Fee",
+       "title": "Heavy Early Termination Penalty",
        "severity": "high",
        "kind": "present",
        "quote": "3.3 If the Client terminates early, it will pay 80% of the fees remaining until the end of the current period.",
-       "why": "This acts as a significant financial penalty, effectively preventing the Client from terminating the contract even if service is inadequate.",
-       "ask": "Remove the 80% penalty clause and allow termination with 30 days' notice for any reason.",
+       "why": "The early termination fee is punitive, forcing the Client to pay 80% of all remaining years in the multi-year term if it wishes to walk away.",
+       "ask": "Remove the early termination penalty or cap it at one month's fee.",
        "calculation": "4840*5*0.8",
        "claimed_result": 19360.0
       },
@@ -376,11 +415,12 @@
        17
       ],
       "supporters": [
-       "commitment"
+       "commitment",
+       "money"
       ],
       "related": [],
       "status": "confirmed",
-      "rationale": "Paying 80% of remaining fees for early termination is a heavy penalty."
+      "rationale": "Requiring 80% of remaining fees for early termination is highly punitive."
      },
      {
       "id": 6,
@@ -389,8 +429,8 @@
        "severity": "high",
        "kind": "present",
        "quote": "3.4 The Provider may terminate this agreement at any time with 15 days' notice.",
-       "why": "The Provider can exit at will with 15 days' notice, while the Client is trapped by an 80% penalty and a 180-day notice window.",
-       "ask": "Ensure the Client has the same 15-day termination right as the Provider.",
+       "why": "The Provider can walk away on short notice while the Client is locked in for years or subject to heavy penalties.",
+       "ask": "Grant the Client equivalent termination rights upon 15 or 30 days' notice without penalty.",
        "calculation": "",
        "claimed_result": null
       },
@@ -400,69 +440,45 @@
       ],
       "supporters": [
        "commitment",
-       "money",
-       "risk"
+       "risk",
+       "money"
       ],
       "related": [],
       "status": "confirmed",
-      "rationale": "The provider can terminate with 15 days notice, contrasting starkly with the client's high barriers to exit."
+      "rationale": "The termination rights are severely asymmetric, allowing the provider to leave with 15 days' notice while trapping the client."
      },
      {
       "id": 7,
       "finding": {
-       "title": "Extremely Low Limitation of Liability",
+       "title": "Extremely low liability cap for the Provider",
        "severity": "high",
        "kind": "present",
-       "quote": "The Provider's total liability is limited to 200 EUR per year, whatever the cause.",
-       "why": "Limits the Provider's financial responsibility for damages to an insignificantly low amount, leaving the Client unprotected.",
-       "ask": "Increase the limitation of liability to a realistic amount or align it with the annual contract value.",
-       "calculation": "",
-       "claimed_result": null
+       "quote": "5.1 The Provider's total liability is limited to 200 EUR per year, whatever the cause.",
+       "why": "The Provider's liability is capped at a nominal 200 EUR, leaving the Client severely unprotected for any major damages or failures caused by the Provider.",
+       "ask": "Remove the liability cap or align it with a reasonable value such as the annual contract value.",
+       "calculation": "4840-200",
+       "claimed_result": 4640.0
       },
       "lines": [
        25,
        25
       ],
       "supporters": [
-       "money",
        "risk"
       ],
       "related": [],
       "status": "confirmed",
-      "rationale": "Limiting liability to 200 EUR per year heavily restricts recourse for damages."
+      "rationale": "Limiting total liability to 200 EUR per year leaves the client unprotected against major damages."
      },
      {
       "id": 8,
       "finding": {
-       "title": "Contradiction in Call-out Fees for Night Visits",
-       "severity": "medium",
-       "kind": "present",
-       "quote": "Emergency call-outs are included 24 hours a day, seven days a week, at no additional cost.",
-       "why": "Clause 1.2 states emergency call-outs are at no additional cost, but Clause 6.1 introduces a 95 EUR per hour charge for night visits, creating a direct contradiction.",
-       "ask": "Clarify that 24/7 emergency call-outs are fully included without extra hourly charges, or remove Clause 1.2.",
-       "calculation": "95 * 2",
-       "claimed_result": 190.0
-      },
-      "lines": [
-       7,
-       7
-      ],
-      "supporters": [
-       "risk"
-      ],
-      "related": [],
-      "status": "confirmed",
-      "rationale": "Clause 1.2 promises emergency call-outs at no additional cost, whereas Clause 6.1 imposes a 95 EUR per hour charge for night visits."
-     },
-     {
-      "id": 9,
-      "finding": {
-       "title": "Excessive Late Payment Surcharge",
+       "title": "Excessive late payment surcharge",
        "severity": "medium",
        "kind": "present",
        "quote": "Late payments accrue a surcharge of 5% per month on the outstanding amount.",
-       "why": "A 5% monthly surcharge equates to a disproportionately high annualized penalty rate.",
-       "ask": "Reduce the late payment surcharge to a reasonable statutory interest rate.",
+       "why": "A 5% monthly surcharge (60% per annum) is out of proportion and excessively punitive.",
+       "ask": "Reduce the late payment surcharge to a reasonable statutory or market interest rate.",
        "calculation": "",
        "claimed_result": null
       },
@@ -475,11 +491,57 @@
       ],
       "related": [],
       "status": "confirmed",
-      "rationale": "A 5% surcharge per month amounts to a steep compounding penalty."
+      "rationale": "A 5% monthly late payment surcharge is excessively punitive."
+     },
+     {
+      "id": 9,
+      "finding": {
+       "title": "Open-ended spare parts charges",
+       "severity": "medium",
+       "kind": "present",
+       "quote": "Spare parts are not included in the monthly fee and will be charged at the Provider's current price list.",
+       "why": "Spare parts are excluded and billed according to an unattached, variable price list controlled solely by the Provider.",
+       "ask": "Cap spare parts markups or attach a fixed price list to the agreement.",
+       "calculation": "",
+       "claimed_result": null
+      },
+      "lines": [
+       21,
+       21
+      ],
+      "supporters": [
+       "money"
+      ],
+      "related": [],
+      "status": "confirmed",
+      "rationale": "Parts are excluded and priced solely according to the provider's unattached price list."
+     },
+     {
+      "id": 10,
+      "finding": {
+       "title": "High night-time call-out rates",
+       "severity": "medium",
+       "kind": "present",
+       "quote": "Call-outs between 20:00 and 08:00 will be invoiced at 95 EUR per hour, with a minimum of two hours.",
+       "why": "Night-time call-out rates include a strict two-hour minimum, increasing emergency costs significantly despite clause 1.2 stating emergency call-outs are at no additional cost.",
+       "ask": "Clarify that 24/7 emergency call-outs are truly included at no extra cost or remove the conflicting night-time hourly charge.",
+       "calculation": "95 * 2",
+       "claimed_result": 190.0
+      },
+      "lines": [
+       29,
+       29
+      ],
+      "supporters": [
+       "money"
+      ],
+      "related": [],
+      "status": "confirmed",
+      "rationale": "Night call-outs impose a two-hour minimum fee despite clause 1.2 stating emergency call-outs are included at no additional cost, creating a contradiction and unexpected costs."
      }
     ],
     "incomplete": [],
-    "calls": 8
+    "calls": 9
    }
   ]
  ]

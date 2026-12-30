@@ -5,23 +5,34 @@ import asyncio
 import json
 import os
 import random
+import re
+import time
 from typing import Protocol
 
 import httpx
 from pydantic import BaseModel, ValidationError
 
+
+def _models(provider: str, default: str) -> list[str]:
+    """Models can be replaced without touching the code, e.g. QUORUM_GEMINI_MODELS=a,b"""
+    names = os.environ.get(f"QUORUM_{provider.upper()}_MODELS") or default
+    return [m.strip() for m in names.split(",") if m.strip()]
+
+
 # Endpoints are fixed on purpose: a visitor chooses a name, never a URL.
 PROVIDERS = {
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY",
-               ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"], "max_tokens"),
+               _models("gemini", "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview"), "max_tokens"),
     "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY",
-               ["gpt-6.1-terra", "gpt-6-luna"], "max_completion_tokens"),
+               _models("openai", "gpt-6.1-terra,gpt-6-luna"), "max_completion_tokens"),
     "deepseek": ("https://api.deepseek.com", "DEEPSEEK_API_KEY",
-                 ["deepseek-v4-pro", "deepseek-flash"], "max_tokens"),
+                 _models("deepseek", "deepseek-v4-pro,deepseek-flash"), "max_tokens"),
 }
 
 
 ATTEMPT_TIMEOUT = 25.0
+MAX_REST = 65.0     # longest single pause worth waiting for; daily limits never are
+MAX_WAIT = 100.0    # longest total pause for one answer
 
 
 class AgentError(Exception):
@@ -54,6 +65,7 @@ class HttpLLM:
         depth = max(len(PROVIDERS[n][2]) for n in available)
         self.route = [(n, PROVIDERS[n][2][i]) for i in range(depth) for n in available if i < len(PROVIDERS[n][2])]
         self.down: set[tuple[str, str]] = set()
+        self.resting: dict[tuple[str, str], float] = {}  # per-minute limit reached: usable again at this time
         self.keys, self.budget, self.client = keys, budget, client
         self.gate = asyncio.Semaphore(3)
 
@@ -65,19 +77,28 @@ class HttpLLM:
         return "/".join((self._candidates(slot) or self.route)[0])
 
     async def complete(self, slot: int, system: str, user: str) -> str:
+        waited = 0.0
         async with self.gate:
-            while options := self._candidates(slot):
-                answer = await self._try(options[0], system, user)
+            while waited <= MAX_WAIT and (options := self._candidates(slot)):
+                now = time.monotonic()
+                target = next((o for o in options if self.resting.get(o, 0) <= now), None)
+                if target is None:
+                    pause = max(min(self.resting[o] for o in options) - now, 0.5)
+                    waited += pause
+                    await asyncio.sleep(pause)
+                    continue
+                answer = await self._try(target, system, user)
                 if answer is not None:
                     return answer
-                self.down.add(options[0])
+                if self.resting.get(target, 0) <= time.monotonic():
+                    self.down.add(target)
         raise AgentError("Every model is unavailable or rate limited. Try again in a minute.")
 
     async def _try(self, target: tuple[str, str], system: str, user: str) -> str | None:
         """Return the answer, or None if this model should be skipped. Bad keys and bad requests raise."""
         provider, model = target
         url, _, _, limit_name = PROVIDERS[provider]
-        body = {"model": model, limit_name: 6000, "response_format": {"type": "json_object"},
+        body = {"model": model, limit_name: 8000, "response_format": {"type": "json_object"},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         for attempt in range(2):
             self.budget.spend()
@@ -98,11 +119,28 @@ class HttpLLM:
                     raise AgentError(f"{provider} rejected the API key.")
                 if response.status_code == 404:
                     return None  # model retired or not open to this account
-                if response.status_code != 429 and response.status_code < 500:
+                if response.status_code == 429:
+                    if (pause := rest_time(response)) is not None:
+                        self.budget.used -= 1  # refused, not used; the clock already limits these
+                        self.resting[target] = time.monotonic() + pause
+                    return None
+                if response.status_code < 500:
                     raise AgentError(f"{provider} rejected the request (HTTP {response.status_code}).")
             if attempt == 0:
                 await asyncio.sleep(2 + random.random())
         return None
+
+
+def rest_time(response: httpx.Response) -> float | None:
+    """Seconds to wait after a 429, or None if the limit will not clear soon (for example a daily quota)."""
+    if "PerDay" in response.text:
+        return None
+    found = re.search(r"retry in ([\d.]+)s", response.text)
+    try:
+        pause = float(found.group(1) if found else response.headers.get("retry-after", "20"))
+    except ValueError:
+        pause = 20.0
+    return max(pause, 0) + 0.5 if pause <= MAX_REST else None
 
 
 def parse[T: BaseModel](raw: str, schema: type[T]) -> T:

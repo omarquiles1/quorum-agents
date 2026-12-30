@@ -24,6 +24,8 @@ flowchart LR
   S --> V
 ```
 
+![Findings with their quotes, the checked sum and the challenger's answer](docs/results.jpg)
+
 ## What makes it different
 
 - **A checklist with a legal basis.** The reviewers' scopes follow the Annex of EU Directive 93/13/EEC on unfair terms.

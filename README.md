@@ -4,7 +4,8 @@
 prove them wrong. You only see "confirmed" on what survives.**
 
 **[Try it live](https://quorum-agents.vercel.app)**, with a recorded run that needs no key, or
-[watch the 96-second walkthrough](https://youtu.be/sq5e5hNSyAo) (recorded before the cost simulator and the legal checks)
+[watch the 96-second walkthrough](https://youtu.be/sq5e5hNSyAo) (recorded before the cost simulator and the legal checks).
+The problem, the results and the market, with sources: [pitch deck](docs/pitch.pdf)
 
 Asking one model to review a contract gives you a fluent answer that may cite a clause that does not exist.
 Quorum treats every model answer as a claim that has to be proven.
@@ -30,6 +31,8 @@ flowchart LR
 ![Findings with their quotes, the checked sum and the challenger's answer](docs/results.jpg)
 
 ![What the contract could cost, with editable terms](docs/simulator.jpg)
+
+![Extract of the Spanish rules check on a fictional tender](docs/rules.jpg)
 
 ## What makes it different
 

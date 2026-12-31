@@ -10,6 +10,7 @@ import os
 import re
 import uuid
 from pathlib import Path
+from typing import Annotated, Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -19,9 +20,11 @@ from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from starlette.concurrency import run_in_threadpool
 
+from . import simulate
 from .llm import PROVIDERS, AgentError, Budget, HttpLLM, is_public, server_keys
 from .memory import Memory, VisitorMemory
 from .orchestrator import REVIEWERS, review
+from .rules import Pack
 
 ROOT = Path(__file__).parent
 MAX_CHARS = 40_000
@@ -76,6 +79,10 @@ class ReviewIn(BaseModel):
     provider: str = ""
     api_key: str = Field(default="", max_length=300, repr=False)
     votes: dict[str, tuple[int, int]] = Field(default_factory=dict, max_length=10)
+    rules: list[Pack] = Field(default_factory=list, max_length=4)
+
+
+Example = Literal["contract", "tender"]
 
 
 class VoteIn(BaseModel):
@@ -97,14 +104,16 @@ def status() -> dict:
 
 
 @app.get("/api/sample")
-def sample() -> dict:
-    return {"document": (ROOT.parent / "samples" / "maintenance_contract.txt").read_text(encoding="utf-8")}
+def sample(name: Example = "contract") -> dict:
+    file = {"contract": "maintenance_contract.txt", "tender": "pliego_ficticio_es.txt"}[name]
+    return {"document": (ROOT.parent / "samples" / file).read_text(encoding="utf-8")}
 
 
 @app.get("/api/recorded")
-def recorded() -> dict:
+def recorded(name: Example = "contract") -> dict:
     """A real run saved by scripts/record.py, so the agents can be seen working without a key."""
-    return json.loads((ROOT.parent / "samples" / "recorded_run.json").read_text(encoding="utf-8"))
+    file = {"contract": "recorded_run.json", "tender": "recorded_tender.json"}[name]
+    return json.loads((ROOT.parent / "samples" / file).read_text(encoding="utf-8"))
 
 
 def _pdf_text(data: bytes) -> str:
@@ -153,7 +162,8 @@ async def start_review(data: ReviewIn) -> StreamingResponse:
         budget = Budget(MAX_CALLS)
         async with httpx.AsyncClient(timeout=120) as client:
             try:
-                async for event in review(data.document, HttpLLM(keys, budget, client), used, uuid.uuid4().hex):
+                async for event in review(data.document, HttpLLM(keys, budget, client), used, uuid.uuid4().hex,
+                                          data.rules):
                     if event["type"] == "result":
                         event["calls"] = budget.used
                         event["tokens"] = [sum(t[i] for t in budget.tokens.values()) for i in (0, 1)]
@@ -166,6 +176,19 @@ async def start_review(data: ReviewIn) -> StreamingResponse:
 
     return StreamingResponse(stream(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+class SimulateIn(BaseModel):
+    values: dict[simulate.Name, tuple[Annotated[float, Field(ge=0, le=1e9)], simulate.Unit]] = Field(max_length=12)
+
+
+@app.post("/api/simulate")
+def what_if(data: SimulateIn) -> dict:
+    """Recalculate with terms the reader would like to negotiate. Arithmetic only: no model, nothing stored."""
+    result = simulate.simulate(dict(data.values))
+    if result is None:
+        raise HTTPException(422, "A fee and a duration between 1 and 600 months are needed.")
+    return result
 
 
 @app.post("/api/vote")

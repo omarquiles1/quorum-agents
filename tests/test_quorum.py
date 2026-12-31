@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from quorum import api, orchestrator
+from quorum import api, orchestrator, rules, simulate
 from quorum.llm import PROVIDERS, AgentError, Budget, HttpLLM, ask
 from quorum.memory import Memory, VisitorMemory
 from quorum.schema import Case, Challenge, Finding, Plan
@@ -36,10 +36,11 @@ class Script:
         return next((n for n, r in enumerate(orchestrator.REVIEWERS, 1) if f"the {r} reviewer" in system), None)
 
     async def complete(self, slot, system, user):
-        role = ["planner", "money", "commitment", "risk", "challenger"][
+        role = "simulator" if system.startswith("You extract the terms") else "rules" if "closed list of legal" in system else [
+            "planner", "money", "commitment", "risk", "challenger"][
             4 if "challenger" in system[:30] else self.reviewer(system) or slot]
         self.seen.append((role, user))
-        answer = self.answers.get(role, {"findings": []})
+        answer = self.answers.get(role, {"terms": []} if role == "simulator" else {"checks": []} if role == "rules" else {"findings": []})
         if isinstance(answer, list):
             answer = answer.pop(0)
         if isinstance(answer, Exception):
@@ -50,9 +51,9 @@ class Script:
 PLAN = {"document_type": "contract", "reader_role": "client", "focus": {}}
 
 
-def run(llm, memory=None, document=DOC):
+def run(llm, memory=None, document=DOC, packs=None):
     async def go():
-        return [e async for e in orchestrator.review(document, llm, memory or Memory(":memory:"), "r1")]
+        return [e async for e in orchestrator.review(document, llm, memory or Memory(":memory:"), "r1", packs)]
     return asyncio.run(go())
 
 
@@ -372,3 +373,102 @@ def test_tokens_are_counted_including_hidden_thinking():
     budget.count("m", {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 150})
     budget.count("m", {})
     assert budget.tokens == {"m": [100, 50]}
+
+
+def terms(**kw):
+    base = {"recurring_fee": ("185 * 2", "month", "The monthly fee is 185 EUR per lift, for two lifts"),
+            "duration": ("5", "year", "This agreement lasts for 5 years"),
+            "renewal": ("5", "year", "It renews automatically for further periods of 5 years"),
+            "renewal_notice": ("180", "day", "written notice at least 180 days before expiry"),
+            "exit_percent_of_remaining": ("80", "none", "it will pay 80% of the fees remaining"),
+            "late_percent": ("5", "month", "surcharge of 5% per month")} | kw
+    return simulate.Terms(currency="EUR", terms=[
+        {"name": n, "value": v[0], "unit": v[1], "quote": v[2]} for n, v in base.items() if v])
+
+
+def test_simulation_numbers_by_hand():
+    result, good, bad = simulate.run(DOC, terms())
+    assert len(good) == 6 and not bad
+    assert result["monthly_fee"] == 370 and result["commitment"] == 370 * 60 == 22200
+    assert result["exit"][24] == {"month": 24, "paid": 8880.0, "penalty": 10656.0}  # 80% of 36 x 370
+    assert result["renewal"] == {"months": 60, "commitment": 22200, "last_month_to_object": 54.1,
+                                 "cost_to_leave_at_once": 17760}
+    assert result["late"]["surcharge"] == 55.5
+
+
+@pytest.mark.parametrize("name, term", [
+    ("recurring_fee", ("185 * 3", "month", "The monthly fee is 185 EUR per lift, for two lifts")),  # invented figure
+    ("duration", ("60", "month", "This agreement lasts for 5 years")),                              # converted
+    ("duration", ("5", "month", "This agreement lasts for 5 years")),                               # wrong unit
+    ("exit_percent_of_remaining", ("80", "none", "it will pay 80% of all future fees")),            # invented quote
+])
+def test_unproven_terms_never_reach_the_simulation(name, term):
+    _, good, bad = simulate.run(DOC, terms(**{name: term}))
+    assert [b["name"] for b in bad] == [name] and name not in [g["name"] for g in good]
+
+
+def test_unknown_exit_cost_is_not_presented_as_free():
+    result, _, _ = simulate.run(DOC, terms(exit_percent_of_remaining=None))
+    assert result["exit_known"] is False and "exit" not in result
+    assert simulate.run(DOC, terms(duration=None))[0] is None
+
+
+def test_rejected_terms_get_one_correction_and_a_failure_does_not_stop_the_review():
+    bad = terms(duration=("5", "year", "The agreement runs for 5 years")).model_dump()
+    events = run(Script(planner=PLAN, simulator=[bad, terms().model_dump()]))
+    simulation = next(e for e in events if e["type"] == "simulation")
+    assert simulation["result"]["commitment"] == 22200 and len(simulation["terms"]) == 6
+    events = run(Script(planner=PLAN, simulator=[AgentError("down")] * 4))
+    assert events[-1]["type"] == "result" and not any(e["type"] == "simulation" for e in events)
+
+
+def test_what_if_endpoint():
+    client = TestClient(api.app)
+    body = {"values": {"recurring_fee": [370, "month"], "duration": [1, "year"], "exit_percent_of_remaining": [20, "none"]}}
+    data = client.post("/api/simulate", json=body).json()
+    assert data["commitment"] == 4440 and data["exit"][0]["penalty"] == 888
+    for values in ({}, {"recurring_fee": [370, "none"], "duration": [1, "year"]}, {"recurring_fee": [-1, "month"]},
+                   {"recurring_fee": [1, "month"], "duration": [1e8, "year"]}, {"other": [1, "month"]}):
+        assert client.post("/api/simulate", json={"values": values}).status_code == 422
+
+
+TENDER = (Path(__file__).parents[1] / "samples" / "pliego_ficticio_es.txt").read_text(encoding="utf-8")
+PAYMENT = "El Ayuntamiento abonará cada factura en un plazo de 60 días desde la aprobación de los trabajos."
+
+
+def check(rule, status, quote="", value=None):
+    return rules.Check(rule=rule, status=status, quote=quote, value=value)
+
+
+def verdict(*checks, packs=("tender", "inclusion", "heating")):
+    rows, rejected = rules.verify(TENDER, rules.Checks(checks=list(checks)), list(packs))
+    return {r["rule"]: r["status"] for r in rows}, rejected
+
+
+def test_code_compares_with_the_legal_limit_whatever_the_model_says():
+    assert verdict(check("tender-payment", "meets", PAYMENT, 60))[0] == {"tender-payment": "differs"}
+    assert verdict(check("tender-payment", "meets", PAYMENT, 30))[0] == {"tender-payment": "unclear"}  # 30 is not quoted
+    years = "La inspección de eficiencia energética se realizará cada 4 años."
+    assert verdict(check("rite-inspection", "differs", years, 4))[0] == {"rite-inspection": "meets"}
+
+
+def test_invented_laws_and_quotes_are_rejected_and_meets_needs_evidence():
+    found, rejected = verdict(check("ley-inventada", "differs", PAYMENT), check("access", "differs", "No existe rampa alguna."),
+                              check("rite-records", "silent"), packs=("tender", "inclusion"))
+    assert not found and rejected == 3  # unknown rule, invented quote, pack not chosen
+    app = "El adjudicatario creará una aplicación móvil para que la ciudadanía comunique averías."
+    assert verdict(check("public-web", "meets", app))[0] == {"public-web": "silent"}
+
+
+def test_skipped_rules_are_asked_again_and_the_check_is_optional():
+    first = {"checks": [check("tender-payment", "differs", PAYMENT, 60).model_dump()]}
+    second = {"checks": [check("tender-lots", "silent").model_dump()]}
+    llm = Script(planner=PLAN, rules=[first, second])
+    rows = next(e for e in run(llm, document=TENDER, packs=["tender"]) if e["type"] == "rules")["rows"]
+    assert [r["rule"] for r in rows] == ["tender-payment", "tender-lots"]
+    assert not any(e["type"] == "rules" for e in run(Script(planner=PLAN)))
+
+
+def test_catalogue_is_complete():
+    for rule in rules.CATALOGUE.values():
+        assert rule["boe"].startswith("BOE-A-") and rule["key"] and ("limit" in rule or "evidence" in rule)

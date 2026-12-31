@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quorum: agents that have to prove it</title>
 <style>
-:root{--bg:#f6f7f5;--card:#fff;--ink:#17211c;--soft:#5b6a62;--line:#d9dfda;--accent:#0d6b4f;--bad:#a8321f;--warn:#8a5a00}
-@media(prefers-color-scheme:dark){:root{--bg:#121714;--card:#1b221e;--ink:#e9efeb;--soft:#a3b1a9;--line:#323c36;--accent:#5fcfa6;--bad:#ff9280;--warn:#f0bd5e}}
+:root{--bg:#f6f7f5;--card:#fff;--ink:#17211c;--soft:#5b6a62;--line:#d9dfda;--accent:#0d6b4f;--bad:#a8321f;--warn:#8a5a00;--paid:#2a6fc4;--pen:#d0552f}
+@media(prefers-color-scheme:dark){:root{--bg:#121714;--card:#1b221e;--ink:#e9efeb;--soft:#a3b1a9;--line:#323c36;--accent:#5fcfa6;--bad:#ff9280;--warn:#f0bd5e;--paid:#4a8ddb;--pen:#d9683f}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{max-width:1240px;margin:auto;padding:28px 20px 60px}h1{margin:0;font-size:30px}h2{font-size:18px;margin:0 0 10px}
 .lead{color:var(--soft);max-width:70ch;margin:6px 0 22px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
@@ -22,22 +22,35 @@ button.main{background:var(--accent);border-color:var(--accent);color:var(--bg);
 #results{margin-top:24px}.case{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
 .case h3{margin:4px 0 8px;font-size:18px}.meta{font-size:13px;color:var(--soft)}
 blockquote{margin:10px 0;padding:8px 12px;background:var(--bg);border-radius:6px;font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:10px;z-index:2}
+fieldset{border:1px solid var(--line);border-radius:7px;margin:14px 0 0;padding:8px 12px}legend{font-size:13px;color:var(--soft);padding:0 4px}fieldset label{display:inline-flex;gap:7px;align-items:center;color:var(--ink);font-size:14px;margin:4px 16px 4px 0;min-height:24px}fieldset input{width:auto}
+#rules table{width:100%;border-collapse:collapse;font-size:14px}#rules th,#rules td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}#rules th{font-weight:600}#rules .box{margin-top:24px}#rules a{color:var(--accent)}
+@media(max-width:700px){#rules thead{position:absolute;left:-999px}#rules tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}#rules td,#rules tbody th{display:block;border:0;padding:2px 0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.sim{margin-top:24px}.sim .big{font-size:34px;font-weight:700;line-height:1.15;margin:2px 0}.sim svg{width:100%;height:190px;display:block;margin-top:12px}
+.paid{fill:var(--paid)}.pen{fill:var(--pen)}.off{opacity:.38}.key{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}.key.paid{background:var(--paid)}.key.pen{background:var(--pen);margin-left:16px}
+.term{display:grid;grid-template-columns:minmax(0,1fr) 96px 64px;gap:10px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}.term input{padding:5px 8px}.term button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.term button:focus-visible{outline:2px solid var(--accent)}
+input[type=range]{padding:0;accent-color:var(--accent)}
 .case p{margin:8px 0}.group{margin:26px 0 10px}
 </style>
 </head>
-<body><main>
+<body><a class="skip" href="#doc">Skip to the document</a><main>
 <h1>Quorum</h1>
-<p class="lead">Three agents review your contract independently. Every finding must quote the document word for word, a program checks quotes and sums, and a fourth agent tries to prove each one wrong. Not legal advice.</p>
+<p class="lead">See what a contract could cost you before you sign it. Three agents review it independently. Every finding must quote the document word for word, a program checks quotes and sums, and a fourth agent tries to prove each one wrong. Not legal advice.</p>
 <div class="grid">
 <section class="box"><h2>Document</h2>
 <textarea id="doc" aria-label="Document text" placeholder="Paste a contract or a quote"></textarea>
 <label for="file">Or open a PDF or text file (up to 4 MB)</label><input id="file" type="file" accept=".pdf,.txt,.md">
 <div class="row"><div><label for="prov">Provider</label><select id="prov"></select></div>
 <div><label for="key" id="keylabel">API key</label><input id="key" type="password" autocomplete="off"></div></div>
-<div class="actions"><button class="main" id="go">Review document</button><button id="sample">Load the sample contract</button><button id="replay">Watch a recorded run (no key)</button></div></section>
-<section class="box"><h2>Agents at work</h2><ul id="log" aria-live="polite"><li class="meta">Nothing running yet.</li></ul></section>
+<fieldset><legend>Also compare with Spanish rules (optional)</legend>
+<label><input type="checkbox" name="pack" value="inclusion">Accessibility and inclusion</label><label><input type="checkbox" name="pack" value="tender">Public tender</label><label><input type="checkbox" name="pack" value="heating">Heating and cooling (RITE)</label><label><input type="checkbox" name="pack" value="contract">Consumer and payment rules</label></fieldset>
+<div class="actions"><button class="main" id="go">Review document</button><button id="sample">Load the sample contract</button><button id="tender">Load a public tender (Spanish)</button><button id="replay">Watch a recorded contract review (no key)</button><button id="replay2">Watch a recorded tender review (no key)</button></div></section>
+<section class="box"><h2>Agents at work</h2><ul id="log" aria-live="polite" tabindex="0" aria-label="Agent activity"><li class="meta">Nothing running yet.</li></ul></section>
 </div>
-<section id="results"></section>
+<section id="sim" aria-label="Cost simulation"></section>
+<section id="rules" aria-label="Spanish rules"></section>
+<section id="results" aria-label="Findings"></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -54,7 +67,24 @@ $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const say=t
   }catch(x){say('Could not read that file.')}};
 const votes=()=>{try{return JSON.parse(localStorage.getItem('quorum-votes'))||{}}catch(x){return{}}};
 function keepVote(names,useful){const v=votes();for(const n of names){const[u,t]=v[n]||[0,0];v[n]=[u+(useful?1:0),t+1]}localStorage.setItem('quorum-votes',JSON.stringify(v))}
-$('sample').onclick=async()=>{$('doc').value=(await(await fetch('/api/sample')).json()).document};
+const packs=()=>[...document.querySelectorAll('[name=pack]:checked')].map(i=>i.value);
+const setPacks=list=>document.querySelectorAll('[name=pack]').forEach(i=>i.checked=list.includes(i.value));
+const load=async(name,list)=>{$('doc').value=(await(await fetch('/api/sample?name='+name)).json()).document;setPacks(list)};
+$('sample').onclick=()=>load('contract',[]);$('tender').onclick=()=>load('tender',['inclusion','tender','heating']);
+const clear=()=>{speechSynthesis.cancel();for(const i of['log','sim','rules','results'])$(i).replaceChildren();
+  const t=$('doc').value.toLowerCase(),n=q=>(t.match(q)||[]).length,lang=n(/\b(el|los|las|del|que|una|se)\b/g)>n(/\b(the|of|and|to|is|will)\b/g)?'es':'en';for(const i of['doc','rules','results'])$(i).lang=lang};
+const LAW={differs:['no','Does not fit'],unclear:['warn','Check the figure'],silent:['warn','Not shown'],meets:['ok','Fits']};
+function law(e){const box=el('div','box'),t=el('table'),h=el('thead'),b=el('tbody'),n=k=>e.rows.filter(r=>r.status===k).length;box.lang='en';
+  box.append(el('h2','','Compared with Spanish rules'),el('p','',`${n('differs')} do not fit, ${n('silent')+n('unclear')} to ask about, ${n('meets')} fit.`));
+  const hr=el('tr');for(const x of['Result','Rule','What the document says','Official text']){const c=el('th','',x);c.scope='col';hr.append(c)}h.append(hr);
+  for(const r of e.rows){const tr=el('tr'),c=el('td',LAW[r.status][0],LAW[r.status][1]),topic=el('th','',r.topic),says=el('td'),src=el('td'),a=el('a','',`${r.law}, ${r.article}`);
+    topic.scope='row';says.lang=$('doc').lang;if(r.quote)says.append(el('div','',`“${r.quote}”`));if(r.compared){const m=el('div','meta',r.compared);m.lang='en';says.append(m)}says.append(el('div','meta',r.why+(r.ask?' '+r.ask:'')));
+    if(r.lines){const see=el('button','','Show in the document');see.lang='en';see.onclick=()=>reveal(r.lines);says.append(see)}
+    a.href=r.url;a.target='_blank';a.rel='noopener';src.append(a);tr.append(c,topic,says,src);b.append(tr)}
+  t.append(h,b);box.append(t,el('p','meta','The AI can only point at articles of a fixed catalogue checked against the official gazette (BOE), and code compares every number with the legal limit. Rules have exceptions, so this is a list of questions to raise, not a legal opinion.'));$('rules').replaceChildren(box)}
+function aloud(e){const lang=$('results').lang,say=(t,l=lang)=>{const u=new SpeechSynthesisUtterance(t);u.lang=l;speechSynthesis.speak(u)};
+  if(speechSynthesis.speaking)return speechSynthesis.cancel();
+  for(const c of e.cases.filter(c=>c.status!=='refuted')){say(NAMES[c.status]+'.','en');say(`${c.finding.title}. ${c.finding.why}`)}}
 function log(e){const li=el('li');li.append(el('span','who',e.agent+' '));
   if(e.model)li.append(el('span','model',e.model+' '));
   const cls=e.type==='evidence'?(e.ok?'ok':'no'):e.type==='warning'?'warn':'';
@@ -85,22 +115,55 @@ function show(e,recorded){const box=$('results');box.replaceChildren();
         b.onclick=async()=>{if(status.public)keepVote(c.supporters,useful);const r=status.public?{ok:true}:await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:e.run,case_id:c.id,useful})});
           a.replaceChildren(see,el('span','meta',r.ok?'Saved. Reviewers that people keep dismissing lose the power to confirm on their own.':'Could not save your answer.'))};a.append(b)}
       if(recorded)a.replaceChildren();a.prepend(see);n.append(a);box.append(n)}}
-  if(e.cases.length){const d=el('div','actions'),b=el('button','','Download the report');b.onclick=()=>report(e);d.append(b);box.append(d)}
+  if(e.cases.length){const d=el('div','actions'),b=el('button','','Download the report');b.onclick=()=>report(e);d.append(b);const v=el('button','','Read aloud or stop');v.onclick=()=>aloud(e);d.append(v);box.append(d)}
   box.append(el('p','meta',`${e.calls} model calls in this review`+(e.tokens?`, ${e.tokens[0].toLocaleString('en')} tokens read and ${e.tokens[1].toLocaleString('en')} written.`:'.')))}
+const TERMS={recurring_fee:'Regular fee',one_off_fee:'One-off fee',duration:'First period',renewal:'Each renewal',renewal_notice:'Notice to stop the renewal',exit_percent_of_remaining:'Exit penalty, % of remaining fees',exit_fixed_fee:'Exit penalty, fixed',exit_months_of_fee:'Exit penalty, monthly fees',late_percent:'Late payment surcharge, %'};
+function simulation(e){const box=$('sim'),card=el('div','box sim'),base=e.result;let now=base,month=0,turn=0;
+  const money=n=>n.toLocaleString('en',{maximumFractionDigits:0})+' '+(base.currency||'');
+  const values=Object.fromEntries(e.terms.map(t=>[t.name,[t.value,t.unit]])),grid=el('div','grid'),left=el('div'),right=el('div');
+  card.append(el('h2','','What this contract could cost you'),grid);grid.append(left,right);
+  const say=el('p','meta'),big=el('div','big'),under=el('p'),range=el('input'),lab=el('label'),chart=el('div'),facts=el('p','meta'),saved=el('p','ok');
+  range.type='range';range.min=0;range.id='leave';lab.htmlFor='leave';
+  const draw=()=>{const x=now.exit;chart.replaceChildren();range.hidden=lab.hidden=!x;
+    if(!x){say.textContent='Signing commits you to';big.textContent=money(now.commitment);under.textContent=`over ${now.months} months. We found no verified cost for leaving early, so ask before you sign.`}
+    else{month=Math.min(month,x.length-1);range.max=x.length-1;range.value=month;const p=x[month];lab.textContent=`If you leave after month ${month} of ${now.months}`;
+      say.textContent='Leaving early would cost you';big.textContent=money(p.penalty);under.textContent=`on top of the ${money(p.paid)} already paid. Staying to the end costs ${money(now.commitment)}.`;
+      const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),top=Math.max(...x.map(q=>q.paid+q.penalty),1),w=600/x.length;
+      svg.setAttribute('viewBox','0 0 600 190');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',`Total cost by month of leaving, from ${money(x[0].paid+x[0].penalty)} at the start to ${money(now.commitment)} at the end`);
+      x.forEach((q,i)=>{let y=190;for(const[k,v]of[['paid',q.paid],['pen',q.penalty]]){const h=v/top*186,r=document.createElementNS(NS,'rect');y-=h;for(const[a,b]of Object.entries({x:i*w,y:y,width:Math.max(1,w-2),height:Math.max(0,h-(k==='paid'?0:1)),class:k+(i===month?'':' off')}))r.setAttribute(a,b);
+          const t=document.createElementNS(NS,'title');t.textContent=`Month ${i}: ${money(q.paid)} paid, ${money(q.penalty)} penalty`;r.append(t);r.onclick=()=>{month=i;draw()};svg.append(r)}});
+      const legend=el('p','meta');legend.append(el('span','key paid'),'Already paid',el('span','key pen'),'Penalty for leaving that month');chart.append(svg,legend)}
+    const f=[];if(now.renewal){const r=now.renewal;f.push(`If you forget to object, it renews for ${r.months} months: ${money(r.commitment)} more.`);if(r.last_month_to_object!==undefined)f.push(`Last chance to object: around month ${Math.floor(r.last_month_to_object)}.`)}
+    if(now.late)f.push(`Paying one monthly fee 3 months late adds about ${money(now.late.surcharge)}.`);facts.textContent=f.join(' ');
+    const gain=[base.commitment-now.commitment];if(base.exit&&now.exit)gain.push(base.exit[0].penalty-now.exit[0].penalty);
+    saved.textContent=now===base?'':`Your changes: ${gain[0]>=0?money(gain[0])+' less':money(-gain[0])+' more'} committed`+(gain.length>1?`, and ${gain[1]>=0?money(gain[1])+' less':money(-gain[1])+' more'} at risk if you leave straight away.`:'.')};
+  range.oninput=()=>{month=+range.value;draw()};left.append(say,big,under,lab,range,chart,facts);
+  right.append(el('p','','Change a term to see what negotiating it is worth.'));
+  for(const t of e.terms){const row=el('div','term'),name=el('button','',TERMS[t.name]),input=el('input');name.title='Show in the document';name.onclick=()=>reveal(t.lines);
+    input.type='number';input.min=0;input.step='any';input.value=t.value;input.setAttribute('aria-label',TERMS[t.name]);
+    input.oninput=async()=>{if(input.value===''||+input.value<0)return;values[t.name]=[+input.value,t.unit];const mine=++turn;
+      if(e.terms.every(q=>values[q.name][0]===q.value)){now=base;return draw()}
+      try{const r=await fetch('/api/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values})});if(mine!==turn)return;
+        if(!r.ok){saved.textContent='Use a fee and a period between 1 and 600 months.';return}now=await r.json();draw()}catch(x){saved.textContent='Could not recalculate.'}};
+    row.append(name,input,el('span','meta',t.unit==='none'?'':t.unit+(t.value===1||/fee|late/.test(t.name)?'':'s')));right.append(row)}
+  right.append(saved,el('p','meta','The program found every original figure in the document, and the maths is done by code, not by AI. It shows what the text says: later price changes, extras, taxes and grace periods are not included, and a court may not accept every penalty.'));
+  draw();box.replaceChildren(card)}
 function handle(e,recorded){
+  if(e.type==='simulation')return simulation(e);
+  if(e.type==='rules')return law(e);
   if(e.type==='result')show(e,recorded);
   else if(e.type==='error')log({type:'warning',agent:'quorum',text:e.text});
   else if(e.type==='plan')log({type:'step',agent:'planner',text:`${e.plan.document_type}. Protecting: ${e.plan.reader_role}`});
   else log(e)}
-$('replay').onclick=async()=>{const buttons=[$('go'),$('sample'),$('replay')];buttons.forEach(b=>b.disabled=true);
-  $('log').replaceChildren();$('results').replaceChildren();
-  try{const r=await(await fetch('/api/recorded')).json();$('doc').value=r.document;
+async function replay(name,list){const buttons=['go','sample','tender','replay','replay2'].map($);buttons.forEach(b=>b.disabled=true);
+  try{const r=await(await fetch('/api/recorded?name='+name)).json();$('doc').value=r.document;setPacks(list);clear();
     log({type:'step',agent:'recording',text:`Real run from ${r.date}, replayed with the long waits shortened. Nothing is being called now.`});
     let last=0;for(const[t,e]of r.events){await new Promise(done=>setTimeout(done,Math.min(t-last,1.5)*1000));last=t;handle(e,true)}
-  }catch(x){log({type:'warning',agent:'quorum',text:'Could not load the recording.'})}finally{buttons.forEach(b=>b.disabled=false)}};
-$('go').onclick=async()=>{const b=$('go');b.disabled=true;$('log').replaceChildren();$('results').replaceChildren();
+  }catch(x){log({type:'warning',agent:'quorum',text:'Could not load the recording.'})}finally{buttons.forEach(b=>b.disabled=false)}}
+$('replay').onclick=()=>replay('contract',[]);$('replay2').onclick=()=>replay('tender',['inclusion','tender','heating']);
+$('go').onclick=async()=>{const b=$('go');b.disabled=true;clear();
   const fail=t=>log({type:'warning',agent:'quorum',text:t});
-  try{const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:$('doc').value,provider:$('prov').value,api_key:$('key').value,votes:status.public?votes():{}})});
+  try{const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:$('doc').value,provider:$('prov').value,api_key:$('key').value,votes:status.public?votes():{},rules:packs()})});
     if(!r.ok){const d=(await r.json()).detail;fail(typeof d==='string'?d:`Paste between 80 and ${status.max_chars} characters.`);return}
     const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='',finished=false;
     for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;let i;

@@ -1,0 +1,28 @@
+PLIEGO DE CLÁUSULAS PARA EL MANTENIMIENTO DE LA CLIMATIZACIÓN DEL CENTRO CÍVICO «LA RÍA» (ejemplo ficticio)
+
+1. OBJETO
+1.1 El Ayuntamiento de Villaejemplo contrata el mantenimiento de la calefacción, la refrigeración y el agua caliente del centro cívico, con una potencia instalada de 180 kW.
+1.2 El contrato se adjudicará en un único lote.
+1.3 El adjudicatario creará una aplicación móvil para que la ciudadanía comunique averías.
+
+2. PRECIO Y PAGO
+2.1 El presupuesto anual es de 24.000 EUR, sin IVA, de los que 15.000 EUR corresponden a salarios.
+2.2 El Ayuntamiento abonará cada factura en un plazo de 60 días desde la aprobación de los trabajos.
+2.3 El adjudicatario constituirá una garantía definitiva del 10% del precio final ofertado.
+
+3. DURACIÓN Y PENALIDADES
+3.1 El contrato tendrá una duración de 3 años.
+3.2 Cada día de retraso se penalizará con 2 euros por cada 1.000 euros del precio del contrato.
+
+4. SERVICIO
+4.1 En invierno las salas públicas se mantendrán a 23 grados y en verano a 26 grados.
+4.2 El adjudicatario conservará los registros de mantenimiento durante 2 años.
+4.3 La inspección de eficiencia energética se realizará cada 4 años.
+4.4 La empresa mantenedora firmará cada año el certificado de mantenimiento.
+
+5. PERSONAL Y ATENCIÓN
+5.1 El personal adscrito al servicio deberá ser menor de 45 años.
+5.2 Las solicitudes se presentarán únicamente en persona, en la oficina de la segunda planta, a la que se accede por escaleras.
+
+6. ADJUDICACIÓN
+6.1 El único criterio de adjudicación será el precio.

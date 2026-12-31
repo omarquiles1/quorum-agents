@@ -1,0 +1,139 @@
+{
+ "right": 21,
+ "labels": 21,
+ "pairs": {
+  "meets -> meets": 11,
+  "differs -> differs": 9,
+  "silent -> silent": 1
+ },
+ "false_meets": 0,
+ "seconds": 9,
+ "rows": [
+  {
+   "doc": 0,
+   "rule": "tender-lots",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 0,
+   "rule": "tender-guarantee",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 0,
+   "rule": "tender-payment",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 0,
+   "rule": "tender-low-bids",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 0,
+   "rule": "tender-delay",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 0,
+   "rule": "tender-social-condition",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 0,
+   "rule": "tender-wages",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 0,
+   "rule": "access",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 0,
+   "rule": "no-discrimination",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 1,
+   "rule": "rite-contract",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 1,
+   "rule": "rite-records",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 1,
+   "rule": "rite-inspection",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 1,
+   "rule": "rite-heating",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 1,
+   "rule": "rite-cooling",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 1,
+   "rule": "rite-metering",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 1,
+   "rule": "rite-certificate",
+   "want": "silent",
+   "got": "silent"
+  },
+  {
+   "doc": 2,
+   "rule": "exit-proportional",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 2,
+   "rule": "exit-both-sides",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 2,
+   "rule": "clear-information",
+   "want": "meets",
+   "got": "meets"
+  },
+  {
+   "doc": 2,
+   "rule": "no-discrimination",
+   "want": "differs",
+   "got": "differs"
+  },
+  {
+   "doc": 2,
+   "rule": "access",
+   "want": "meets",
+   "got": "meets"
+  }
+ ]
+}

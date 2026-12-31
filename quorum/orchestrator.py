@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator
 
+from . import rules, simulate
 from .llm import LLM, AgentError, ask
 from .memory import Memory
 from .schema import Case, Challenge, Challenges, Finding, Findings, Plan
@@ -55,8 +56,7 @@ checklist. Report each matching passage as its own finding, up to 12, most serio
 example of an item. Quote the sentence that creates the problem, not a neighbouring one. Only report terms that could
 cost the {role} money, time or rights. These are not findings: ordinary duties (paying for what was ordered, giving true
 data, keeping a password safe, obeying the law), plain descriptions of how the service works, definitions, and terms
-that treat both parties alike or favour the {role}. Terms that treat both
-parties alike are not findings, and an empty list is a good answer. "kind" is "missing" when the problem is something the
+that treat both parties alike or favour the {role}. An empty list is a good answer. "kind" is "missing" when the problem is something the
 document does not say, and "present" when it is something it does say. "quote" is copied literally from
 one passage of the document. "ask" is the change to request. When a figure matters, put the arithmetic in
 "calculation" (numbers and + - * / only) and its result in "claimed_result"; otherwise use "" and null.
@@ -158,7 +158,8 @@ def decide(case: Case, challenge: Challenge | None, document: str, memory: Memor
         case.status, case.rationale = "confirmed", challenge.reason
 
 
-async def review(document: str, llm: LLM, memory: Memory, run: str) -> AsyncIterator[dict]:
+async def review(document: str, llm: LLM, memory: Memory, run: str,
+                 packs: list[str] | None = None) -> AsyncIterator[dict]:
     """Yield one event per step so that the interface can show the agents at work."""
     body = _wrap(document)
     yield {"type": "step", "agent": "planner", "model": llm.model_name(0), "text": "Reading the document"}
@@ -222,7 +223,52 @@ async def review(document: str, llm: LLM, memory: Memory, run: str) -> AsyncIter
         finally:
             await queue.put(None)
 
+    async def simulator() -> None:
+        slot = len(REVIEWERS) + 2
+        try:
+            await queue.put({"type": "step", "agent": "simulator", "model": llm.model_name(slot),
+                             "text": "Looking for prices, dates and penalties"})
+            system = simulate.PROMPT.format(role=plan.reader_role, guard=GUARD)
+            result, good, bad = await simulate.extract(
+                lambda extra: ask(llm, slot, system + extra, body, simulate.Terms), document)
+            await queue.put({"type": "step", "agent": "simulator", "text": f"{len(good)} terms verified by code"
+                             + (f", {len(bad)} rejected" if bad else "")
+                             + ("" if result else ". Not enough to simulate the cost.")})
+            if result:
+                await queue.put({"type": "simulation", "result": result, "terms": good})
+        except Exception:  # noqa: BLE001 - the simulation is an extra; the review must not depend on it
+            await queue.put({"type": "warning", "agent": "simulator", "text": "No cost simulation this time."})
+        finally:
+            await queue.put(None)
+
+    async def lawyer() -> None:
+        slot = len(REVIEWERS) + 3
+        try:
+            await queue.put({"type": "step", "agent": "rules", "model": llm.model_name(slot),
+                             "text": "Comparing with the chosen Spanish rules"})
+            system = rules.prompt(plan.reader_role, GUARD, packs)
+            checks = await ask(llm, slot, system, body, rules.Checks)
+            rows, rejected = rules.verify(document, checks, packs)
+            left = rules.unanswered(checks, rows, packs)
+            if left:
+                more = await ask(llm, slot, system + "\nOnly these rules are still without a valid answer: "
+                                 + ", ".join(left), body, rules.Checks)
+                proven = {r["rule"] for r in rows}
+                checks.checks = [c for c in checks.checks if c.rule in proven] + more.checks
+                rows, rejected = rules.verify(document, checks, packs)
+            await queue.put({"type": "step", "agent": "rules", "text": f"{len(rows)} rules checked"
+                             + (f", {rejected} answers without proof rejected" if rejected else "")})
+            await queue.put({"type": "rules", "rows": rows})
+        except Exception:  # noqa: BLE001 - an extra, like the simulation, but its absence is always shown
+            await queue.put({"type": "warning", "agent": "rules", "text": "The rules could not be checked this time."})
+        finally:
+            await queue.put(None)
+
     tasks = [asyncio.create_task(guarded(i, name)) for i, name in enumerate(REVIEWERS, 1)]
+    if "tender" not in (packs or []):  # in a tender the reader is paid, so there is no cost to simulate
+        tasks.append(asyncio.create_task(simulator()))
+    if packs:
+        tasks.append(asyncio.create_task(lawyer()))
     try:
         running = len(tasks)
         while running:

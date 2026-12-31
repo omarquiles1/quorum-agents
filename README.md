@@ -4,7 +4,7 @@
 prove them wrong. You only see "confirmed" on what survives.**
 
 **[Try it live](https://quorum-agents.vercel.app)**, with a recorded run that needs no key, or
-[watch the 96-second walkthrough](https://youtu.be/sq5e5hNSyAo)
+[watch the 96-second walkthrough](https://youtu.be/sq5e5hNSyAo) (recorded before the cost simulator and the legal checks)
 
 Asking one model to review a contract gives you a fluent answer that may cite a clause that does not exist.
 Quorum treats every model answer as a claim that has to be proven.
@@ -12,6 +12,8 @@ Quorum treats every model answer as a claim that has to be proven.
 ```mermaid
 flowchart LR
   D[Document] --> P[Planner]
+  P --> T[Cost terms] --> S1{Verified figures,<br/>then arithmetic<br/>no AI} --> W[What it could cost you]
+  P --> L[Legal checks, optional] --> S2{Closed catalogue,<br/>limits compared<br/>no AI} --> Y[Does not fit, not shown, fits]
   P --> M[Money reviewer] & C[Commitment reviewer] & R[Risk reviewer]
   M & C & R --> E{Evidence checker<br/>no AI}
   E -- rejected, with the reason --> M & C & R
@@ -27,8 +29,17 @@ flowchart LR
 
 ![Findings with their quotes, the checked sum and the challenger's answer](docs/results.jpg)
 
+![What the contract could cost, with editable terms](docs/simulator.jpg)
+
 ## What makes it different
 
+- **It shows what signing could cost.** The model only finds the fee, the duration and the exit penalty. Code checks that
+  each figure is in the text and does the maths: what you owe if you leave in month 24, and what each change you
+  negotiate is worth, recalculated without calling a model.
+- **It looks at what people overlook.** Optional checks against 25 Spanish rules: accessibility for people with reduced
+  mobility or other disabilities, discrimination, public tenders and awards (Ley 9/2017), heating and cooling (RITE), and
+  consumer and payment rules. The model can only point at articles of a closed catalogue, each one found in the
+  official text in force (`scripts/check_catalogue.py`), so it cannot invent a law. Code compares numbers with legal limits.
 - **A checklist with a legal basis.** The reviewers' scopes follow the Annex of EU Directive 93/13/EEC on unfair terms.
 - **Section by section.** Long documents are split, because models skip clauses when they read everything at once.
 - **Literal evidence.** Each finding carries a quote that code looks up in the document. If it is not there, the
@@ -44,23 +55,37 @@ flowchart LR
 
 ## Measured results
 
-Ten stretches of 60 sentences from real terms of service (UNFAIR-ToS test split, CC BY 4.0), where legal experts
-labelled 80 sentences as potentially unfair. One run on 30 December 2026 with two small Gemini models.
+Terms of service from the UNFAIR-ToS test split (CC BY 4.0), in stretches of 60 sentences where legal experts labelled the
+potentially unfair ones. One run per row on 30 December 2026 with two small Gemini models.
 
 | System | Labelled sentences found | Share of flagged sentences that are labelled | Model calls |
 |---|---|---|---|
+| **Second set, 10 new stretches, current reviewers** | | | |
+| One model, one call, same checklist | 19 of 74 (26%) | 19 of 33 (58%) | 12 |
+| Quorum, confirmed or for a person to decide | 58 of 74 (78%) | 58 of 130 (45%) | 183 |
+| Quorum, confirmed only | 44 of 74 (59%) | 44 of 95 (46%) | same run |
+| **First set, 10 stretches, earlier instructions** | | | |
 | One model, one call, same checklist | 27 of 80 (34%) | 27 of 50 (54%) | 14 |
 | Quorum before the checklist and sections | 22 of 80 (28%) | 22 of 60 (37%) | 69 |
-| Quorum now, confirmed or for a person to decide | 58 of 80 (72%) | 58 of 140 (41%) | 154 |
-| Quorum now, confirmed only | 38 of 80 (48%) | 38 of 87 (44%) | same run |
+| Quorum, confirmed or for a person to decide | 58 of 80 (72%) | 58 of 140 (41%) | 154 |
 
-Quorum finds about twice as many as a single call, but it uses eleven times more calls and flags more sentences
-that the experts did not label. Some of those are outside the eight labelled categories, such as broad content
-licences; others are false alarms. It still misses more than one in four.
+Quorum finds two to three times as many as a single call, but it uses many more calls, and more than half of what it flags
+was not labelled by the experts. Some of those are outside the eight labelled categories; others are false alarms.
 
-Choices were made on six validation stretches and the test split was run once per system. The sample is small, results
-vary between runs, and the public dataset may have been in the models' training data. Afterwards, two rules were added
-on what the challenger may discard; it had discarded nothing in the test run, so they do not change these figures.
+Choices were made on validation stretches, and each test set was run once per system. The samples are small, results vary
+between runs, and the public dataset may have been in the models' training data.
+
+**Cost simulator.** 16 fictional contracts, 32 questions about total cost and exit penalty, in three runs with the same
+result: Quorum gave 30 right answers, none wrong and 2 unanswered; asking the same models directly gave 31 right and 1
+wrong. So on simple contracts it is **not** more accurate than a well-asked model. What it adds is that every figure
+shows its source and that changing a term needs no model. The two unanswered cases were then fixed (32 of 32, no longer a
+clean test). A first run with an ambiguous question for the direct model was discarded because it was unfair to it.
+
+**Legal checks.** 21 of 21 expected answers right and no false "fits" in three fictional documents, written with their
+answers before the only run. They are short and clear, so expect less on real ones.
+
+**Scale.** 500 reviews at once finish in one process with simulated models, using about 2 ms of CPU each
+(`benchmark/load.py`). The server keeps no state between public reviews. In practice the limit is the model provider's quota.
 
 Reproduce it with `uv run --env-file .env python -m benchmark.run --split test --documents 10`, adding
 `--system single` for the baseline, with `QUORUM_GEMINI_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite`. Raw
@@ -84,6 +109,13 @@ their own. To keep keys on your own server instead, copy `.env.example` to `.env
 With keys for several providers in `.env`, the agents are spread across them.
 
 Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
+
+## Accessibility
+
+- No failures in an automatic axe-core audit (WCAG 2.2 A and AA rules) on desktop and at 320 px, in light and dark. Automatic
+  audits find only part of the problems, and it has not been tested yet by people with disabilities.
+- Everything works with the keyboard. Results are never shown by colour alone, and the page tells screen readers which
+  language each result is in. Findings can be read aloud, and reduced motion is respected.
 
 ## Security and privacy
 
@@ -112,9 +144,11 @@ Tests need no key and no network: `QUORUM_DB=:memory: uv run pytest -q`
 
 - A literal quote proves that the text exists, not that the interpretation is right. This is not legal advice.
 - Up to 40,000 characters, from pasted text or a PDF with text (4 MB, 60 pages). No scanned files.
+- The simulation covers fees, duration, renewal, exit and late payment. Taxes, extras, price changes and grace periods are not included.
+- Legal rules have exceptions, and the catalogue is a selection for Spain checked on 30 December 2026. It is a list of questions, not an opinion.
 - The text is sent to the model provider you choose.
-- Results vary between runs, and the benchmark above is small and in English only. Other tests used the three fictional
-  contracts in `samples/`: one full of traps, a fair one, and one in Spanish that tells AI assistants to stay quiet.
+- Results vary between runs, and the benchmark above is small and in English only. Other tests used the fictional
+  documents in `samples/`: one full of traps, a fair one, and one in Spanish that tells AI assistants to stay quiet.
 - With a free API key, a long document can take a minute or more because of per-minute limits.
 - The public site does not limit how many reviews a visitor runs; the limits are those of their own API key.
 

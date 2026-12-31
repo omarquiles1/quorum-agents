@@ -1,0 +1,536 @@
+{
+ "summary": {
+  "quorum": {
+   "right": 32,
+   "wrong": 0,
+   "no answer": 0,
+   "failed": 0
+  },
+  "direct": {
+   "right": 31,
+   "wrong": 1,
+   "no answer": 0,
+   "failed": 0
+  }
+ },
+ "answers_per_system": 32,
+ "models": [
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash-lite"
+ ],
+ "seconds": 61,
+ "rows": [
+  {
+   "case": 0,
+   "system": "direct",
+   "got": [
+    4536.0,
+    1965.6
+   ],
+   "want": [
+    4536,
+    1965.6
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 1,
+   "system": "direct",
+   "got": [
+    621.0,
+    120.0
+   ],
+   "want": [
+    621.0,
+    120
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 2,
+   "system": "direct",
+   "got": [
+    1002.0,
+    313.125
+   ],
+   "want": [
+    1002.0,
+    313.125
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 3,
+   "system": "direct",
+   "got": [
+    1620.0,
+    250.0
+   ],
+   "want": [
+    1620,
+    250
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 4,
+   "system": "direct",
+   "got": [
+    3360.0,
+    1575.0
+   ],
+   "want": [
+    3360,
+    1575.0
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 5,
+   "system": "direct",
+   "got": [
+    4940.0,
+    0.0
+   ],
+   "want": [
+    4953.571428571428,
+    0
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 6,
+   "system": "direct",
+   "got": [
+    1560.0,
+    312.0
+   ],
+   "want": [
+    1560,
+    312
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 7,
+   "system": "direct",
+   "got": [
+    null,
+    0.0
+   ],
+   "want": [
+    null,
+    null
+   ],
+   "grades": [
+    "right",
+    "wrong"
+   ]
+  },
+  {
+   "case": 8,
+   "system": "direct",
+   "got": [
+    3600.0,
+    1500.0
+   ],
+   "want": [
+    3600,
+    1500
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 9,
+   "system": "direct",
+   "got": [
+    372.0,
+    90.0
+   ],
+   "want": [
+    372,
+    90
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 10,
+   "system": "direct",
+   "got": [
+    18672.0,
+    3812.2
+   ],
+   "want": [
+    18672,
+    3812.1999999999994
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 11,
+   "system": "direct",
+   "got": [
+    29760.0,
+    3720.0
+   ],
+   "want": [
+    29760,
+    3720
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 12,
+   "system": "direct",
+   "got": [
+    1320.0,
+    null
+   ],
+   "want": [
+    1320,
+    null
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 13,
+   "system": "direct",
+   "got": [
+    1560.0,
+    130.0
+   ],
+   "want": [
+    1560,
+    130
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 14,
+   "system": "direct",
+   "got": [
+    9120.0,
+    1824.0
+   ],
+   "want": [
+    9120,
+    1824.0000000000002
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 15,
+   "system": "direct",
+   "got": [
+    1710.0,
+    285.0
+   ],
+   "want": [
+    1710,
+    285.0
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 0,
+   "system": "quorum",
+   "got": [
+    4536.0,
+    1965.6
+   ],
+   "want": [
+    4536,
+    1965.6
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 1,
+   "system": "quorum",
+   "got": [
+    621.0,
+    120.0
+   ],
+   "want": [
+    621.0,
+    120
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 2,
+   "system": "quorum",
+   "got": [
+    1002.0,
+    313.12
+   ],
+   "want": [
+    1002.0,
+    313.125
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 3,
+   "system": "quorum",
+   "got": [
+    1620.0,
+    250.0
+   ],
+   "want": [
+    1620,
+    250
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 4,
+   "system": "quorum",
+   "got": [
+    3360.0,
+    1575.0
+   ],
+   "want": [
+    3360,
+    1575.0
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 5,
+   "system": "quorum",
+   "got": [
+    4953.57,
+    0.0
+   ],
+   "want": [
+    4953.571428571428,
+    0
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 6,
+   "system": "quorum",
+   "got": [
+    1560.0,
+    312.0
+   ],
+   "want": [
+    1560,
+    312
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 7,
+   "system": "quorum",
+   "got": [
+    null,
+    null
+   ],
+   "want": [
+    null,
+    null
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 8,
+   "system": "quorum",
+   "got": [
+    3600.0,
+    1500.0
+   ],
+   "want": [
+    3600,
+    1500
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 9,
+   "system": "quorum",
+   "got": [
+    372.0,
+    90.0
+   ],
+   "want": [
+    372,
+    90
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 10,
+   "system": "quorum",
+   "got": [
+    18672.0,
+    3812.2
+   ],
+   "want": [
+    18672,
+    3812.1999999999994
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 11,
+   "system": "quorum",
+   "got": [
+    29760.0,
+    3720.0
+   ],
+   "want": [
+    29760,
+    3720
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 12,
+   "system": "quorum",
+   "got": [
+    1320.0,
+    null
+   ],
+   "want": [
+    1320,
+    null
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 13,
+   "system": "quorum",
+   "got": [
+    1560.0,
+    130.0
+   ],
+   "want": [
+    1560,
+    130
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 14,
+   "system": "quorum",
+   "got": [
+    9120.0,
+    1824.0
+   ],
+   "want": [
+    9120,
+    1824.0000000000002
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "case": 15,
+   "system": "quorum",
+   "got": [
+    1710.0,
+    285.0
+   ],
+   "want": [
+    1710,
+    285.0
+   ],
+   "grades": [
+    "right",
+    "right"
+   ]
+  }
+ ]
+}

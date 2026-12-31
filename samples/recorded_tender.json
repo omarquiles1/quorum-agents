@@ -1,0 +1,669 @@
+{
+ "date": "2026-12-30",
+ "document": "PLIEGO DE CLÁUSULAS PARA EL MANTENIMIENTO DE LA CLIMATIZACIÓN DEL CENTRO CÍVICO «LA RÍA» (ejemplo ficticio)\n\n1. OBJETO\n1.1 El Ayuntamiento de Villaejemplo contrata el mantenimiento de la calefacción, la refrigeración y el agua caliente del centro cívico, con una potencia instalada de 180 kW.\n1.2 El contrato se adjudicará en un único lote.\n1.3 El adjudicatario creará una aplicación móvil para que la ciudadanía comunique averías.\n\n2. PRECIO Y PAGO\n2.1 El presupuesto anual es de 24.000 EUR, sin IVA, de los que 15.000 EUR corresponden a salarios.\n2.2 El Ayuntamiento abonará cada factura en un plazo de 60 días desde la aprobación de los trabajos.\n2.3 El adjudicatario constituirá una garantía definitiva del 10% del precio final ofertado.\n\n3. DURACIÓN Y PENALIDADES\n3.1 El contrato tendrá una duración de 3 años.\n3.2 Cada día de retraso se penalizará con 2 euros por cada 1.000 euros del precio del contrato.\n\n4. SERVICIO\n4.1 En invierno las salas públicas se mantendrán a 23 grados y en verano a 26 grados.\n4.2 El adjudicatario conservará los registros de mantenimiento durante 2 años.\n4.3 La inspección de eficiencia energética se realizará cada 4 años.\n4.4 La empresa mantenedora firmará cada año el certificado de mantenimiento.\n\n5. PERSONAL Y ATENCIÓN\n5.1 El personal adscrito al servicio deberá ser menor de 45 años.\n5.2 Las solicitudes se presentarán únicamente en persona, en la oficina de la segunda planta, a la que se accede por escaleras.\n\n6. ADJUDICACIÓN\n6.1 El único criterio de adjudicación será el precio.\n",
+ "events": [
+  [
+   0.1,
+   {
+    "type": "step",
+    "agent": "planner",
+    "model": "gemini/gemini-3.5-flash-lite",
+    "text": "Reading the document"
+   }
+  ],
+  [
+   1.0,
+   {
+    "type": "plan",
+    "plan": {
+     "document_type": "Pliego de condiciones administrativas",
+     "reader_role": "Empresa licitadora",
+     "focus": {
+      "money": "Verificar la viabilidad económica del contrato considerando los costes salariales fijados frente al precio máximo anual de licitación.",
+      "commitment": "Evaluar el coste y tiempo de desarrollo de la aplicación móvil solicitada y la carga operativa de las condiciones de temperatura impuestas.",
+      "risk": "Analizar la legalidad de la cláusula de edad del personal y los posibles riesgos derivados del régimen de penalizaciones por retraso."
+     }
+    }
+   }
+  ],
+  [
+   1.0,
+   {
+    "type": "step",
+    "agent": "money",
+    "model": "gemini/gemini-3.1-flash-lite",
+    "text": "Reviewing"
+   }
+  ],
+  [
+   1.0,
+   {
+    "type": "step",
+    "agent": "commitment",
+    "model": "gemini/gemini-3.5-flash-lite",
+    "text": "Reviewing"
+   }
+  ],
+  [
+   1.0,
+   {
+    "type": "step",
+    "agent": "risk",
+    "model": "gemini/gemini-3.1-flash-lite",
+    "text": "Reviewing"
+   }
+  ],
+  [
+   1.0,
+   {
+    "type": "step",
+    "agent": "rules",
+    "model": "gemini/gemini-3.5-flash-lite",
+    "text": "Comparing with the chosen Spanish rules"
+   }
+  ],
+  [
+   2.3,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Carga operativa desproporcionada por requerimientos técnicos",
+    "text": "Quote found on line 18"
+   }
+  ],
+  [
+   2.3,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": false,
+    "title": "Carencia de presupuesto para el desarrollo de software",
+    "text": "These operands are not in the document: [9000.0]."
+   }
+  ],
+  [
+   2.3,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Penalización económica desproporcionada",
+    "text": "Quote found on line 15"
+   }
+  ],
+  [
+   2.3,
+   {
+    "type": "step",
+    "agent": "commitment",
+    "model": "gemini/gemini-3.5-flash-lite",
+    "text": "Repairing 1 finding(s)"
+   }
+  ],
+  [
+   2.6,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "Desproporción en las penalizaciones por retraso",
+    "text": "Quote found on line 15"
+   }
+  ],
+  [
+   2.6,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "Viabilidad económica del contrato ajustada",
+    "text": "Quote found on line 9"
+   }
+  ],
+  [
+   2.6,
+   {
+    "type": "evidence",
+    "agent": "money",
+    "ok": true,
+    "title": "Carga imprevista en el objeto del contrato",
+    "text": "Quote found on line 6"
+   }
+  ],
+  [
+   2.6,
+   {
+    "type": "step",
+    "agent": "money",
+    "model": "gemini/gemini-3.1-flash-lite",
+    "text": "Done"
+   }
+  ],
+  [
+   3.4,
+   {
+    "type": "evidence",
+    "agent": "risk",
+    "ok": true,
+    "title": "Cláusula discriminatoria por edad",
+    "text": "Quote found on line 24"
+   }
+  ],
+  [
+   3.4,
+   {
+    "type": "evidence",
+    "agent": "risk",
+    "ok": true,
+    "title": "Penalización desproporcionada por retraso",
+    "text": "Quote found on line 15"
+   }
+  ],
+  [
+   3.4,
+   {
+    "type": "step",
+    "agent": "risk",
+    "model": "gemini/gemini-3.1-flash-lite",
+    "text": "Done"
+   }
+  ],
+  [
+   4.8,
+   {
+    "type": "step",
+    "agent": "rules",
+    "text": "20 rules checked"
+   }
+  ],
+  [
+   4.8,
+   {
+    "type": "rules",
+    "rows": [
+     {
+      "topic": "Access for everyone",
+      "law": "General Disability Rights Act (RDLeg 1/2013)",
+      "article": "art. 22",
+      "pack": "inclusion",
+      "rule": "access",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-12632#a22",
+      "quote": "Las solicitudes se presentarán únicamente en persona, en la oficina de la segunda planta, a la que se accede por escaleras.",
+      "lines": [
+       25,
+       25
+      ],
+      "compared": "",
+      "why": "El acceso a las oficinas se limita mediante escaleras, impidiendo el acceso a personas con movilidad reducida.",
+      "ask": "Solicitar la implementación de rampas, ascensores o canales de comunicación digitales accesibles."
+     },
+     {
+      "topic": "No discrimination",
+      "law": "Equal Treatment Act (Ley 15/2022)",
+      "article": "art. 26",
+      "pack": "inclusion",
+      "rule": "no-discrimination",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-11589#a2-8",
+      "quote": "El personal adscrito al servicio deberá ser menor de 45 años.",
+      "lines": [
+       24,
+       24
+      ],
+      "compared": "",
+      "why": "Se establece un requisito discriminatorio por razón de edad para el personal.",
+      "ask": "Solicitar la eliminación de la restricción de edad para el personal."
+     },
+     {
+      "topic": "Division into lots",
+      "law": "Public Contracts Act (Ley 9/2017)",
+      "article": "art. 99.3",
+      "pack": "tender",
+      "rule": "tender-lots",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902#a9-11",
+      "quote": "El contrato se adjudicará en un único lote.",
+      "lines": [
+       5,
+       5
+      ],
+      "compared": "",
+      "why": "Se adjudica en un único lote sin explicar el motivo por el cual no se divide, contraviniendo la normativa general.",
+      "ask": "Solicitar la división en lotes o una justificación detallada de por qué no se realiza."
+     },
+     {
+      "topic": "Performance guarantee",
+      "law": "Public Contracts Act (Ley 9/2017)",
+      "article": "art. 107",
+      "pack": "tender",
+      "rule": "tender-guarantee",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902#a1-19",
+      "quote": "El adjudicatario constituirá una garantía definitiva del 10% del precio final ofertado.",
+      "lines": [
+       11,
+       11
+      ],
+      "compared": "10 in the document, maximum 5 in the rule",
+      "why": "La garantía solicitada supera el límite máximo del 5% permitido.",
+      "ask": "Solicitar la reducción de la garantía definitiva al 5% legal."
+     },
+     {
+      "topic": "Penalties for delay",
+      "law": "Public Contracts Act (Ley 9/2017)",
+      "article": "art. 193",
+      "pack": "tender",
+      "rule": "tender-delay",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902#a1-105",
+      "quote": "Cada día de retraso se penalizará con 2 euros por cada 1.000 euros del precio del contrato.",
+      "lines": [
+       15,
+       15
+      ],
+      "compared": "2 in the document, maximum 0.6 in the rule",
+      "why": "La penalización por retraso excede el máximo permitido de 0,60 euros por cada 1.000 euros.",
+      "ask": "Solicitar la adecuación de las penalizaciones al límite máximo de 0,60 euros."
+     },
+     {
+      "topic": "Payment deadline",
+      "law": "Public Contracts Act (Ley 9/2017)",
+      "article": "art. 198.4",
+      "pack": "tender",
+      "rule": "tender-payment",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902#a1-110",
+      "quote": "El Ayuntamiento abonará cada factura en un plazo de 60 días desde la aprobación de los trabajos.",
+      "lines": [
+       10,
+       10
+      ],
+      "compared": "60 in the document, maximum 30 in the rule",
+      "why": "El plazo de pago excede el límite máximo de 30 días establecido.",
+      "ask": "Solicitar la reducción del plazo de pago a 30 días."
+     },
+     {
+      "topic": "Wage costs by gender and category",
+      "law": "Public Contracts Act (Ley 9/2017)",
+      "article": "art. 100",
+      "pack": "tender",
+      "rule": "tender-wages",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902#a1-12",
+      "quote": "El presupuesto anual es de 24.000 EUR, sin IVA, de los que 15.000 EUR corresponden a salarios.",
+      "lines": [
+       9,
+       9
+      ],
+      "compared": "",
+      "why": "El pliego desglosa los salarios, pero no por género ni por categoría profesional.",
+      "ask": "Solicitar el desglose de costes salariales por categoría profesional y género."
+     },
+     {
+      "topic": "Maintenance records",
+      "law": "RITE, building heating and cooling (RD 1027/2007)",
+      "article": "art. 27",
+      "pack": "heating",
+      "rule": "rite-records",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15820#a27",
+      "quote": "El adjudicatario conservará los registros de mantenimiento durante 2 años.",
+      "lines": [
+       19,
+       19
+      ],
+      "compared": "2 in the document, minimum 5 in the rule",
+      "why": "Se exige un periodo de conservación de 2 años, siendo el mínimo legal de 5 años.",
+      "ask": "Solicitar la ampliación del plazo de conservación de registros a 5 años."
+     },
+     {
+      "topic": "Heating limit",
+      "law": "RITE, building heating and cooling (RD 1027/2007)",
+      "article": "IT 3.8",
+      "pack": "heating",
+      "rule": "rite-heating",
+      "status": "differs",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15820#it3-2",
+      "quote": "En invierno las salas públicas se mantendrán a 23 grados",
+      "lines": [
+       18,
+       18
+      ],
+      "compared": "23 in the document, maximum 21 in the rule",
+      "why": "La temperatura de calefacción es superior al máximo permitido de 21 ºC.",
+      "ask": "Solicitar que la temperatura de calefacción se ajuste a un máximo de 21 ºC."
+     },
+     {
+      "topic": "Accessible public websites and apps",
+      "law": "Public websites accessibility (RD 1112/2018)",
+      "article": "art. 5",
+      "pack": "inclusion",
+      "rule": "public-web",
+      "status": "silent",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-12699#ar-5",
+      "quote": "",
+      "lines": null,
+      "compared": "",
+      "why": "El pliego menciona una app pero no garantiza explícitamente su accesibilidad según criterios WCAG.",
+      "ask": "Requerir que la aplicación cumpla con los estándares de accesibilidad para personas con discapacidad."
+     },
+     {
+      "topic": "Clear and accessible information",
+      "law": "Consumer Protection Act (RDLeg 1/2007)",
+      "article": "art. 60",
+      "pack": "inclusion",
+      "rule": "clear-information",
+      "status": "silent",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555#a60",
+      "quote": "",
+      "lines": null,
+      "compared": "",
+      "why": "No se especifica si la información se proporciona en formatos accesibles para usuarios vulnerables.",
+      "ask": "Solicitar medidas de accesibilidad en la información ofrecida al ciudadano."
+     },
+     {
+      "topic": "Jobs for people with disabilities",
+      "law": "General Disability Rights Act (RDLeg 1/2013)",
+      "article": "art. 42",
+      "pack": "inclusion",
+      "rule": "disability-quota",
+      "status": "silent",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-12632#a42",
+      "quote": "",
+      "lines": null,
+      "compared": "",
+      "why": "El documento no menciona el cumplimiento de la cuota legal de reserva de trabajadores con discapacidad.",
+      "ask": "Solicitar la acreditación del cumplimiento de la cuota legal de empleo de personas con discapacidad."
+     },
+     {
+      "topic": "Accessibility in the specifications",
+      "law": "Public Contracts Act (Ley 9/2017)",
+      "article": "art. 126.3",
+      "pack": "tender",
+      "rule": "tender-design-for-all",
+      "status": "silent",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902#a1-38",
+      "quote": "",
+      "lines": null,
+      "compared": "",
+      "why": "No hay justificación sobre la integración de criterios de diseño universal en el servicio.",
+      "ask": "Solicitar la inclusión de criterios de diseño para todos en el desarrollo de la aplicación y atención ciudadana."
+     },
+     {
+      "topic": "Abnormally low bids",
+      "law": "Public Contracts Act (Ley 9/2017)",
+      "article": "art. 149",
+      "pack": "tender",
+      "rule": "tender-low-bids",
+      "status": "silent",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902#a1-61",
+      "quote": "",
+      "lines": null,
+      "compared": "",
+      "why": "No se establecen parámetros objetivos para identificar ofertas con valores anormalmente bajos.",
+      "ask": "Solicitar la inclusión de criterios objetivos para detectar bajas temerarias."
+     },
+     {
+      "topic": "Social or environmental condition",
+      "law": "Public Contracts Act (Ley 9/2017)",
+      "article": "art. 202",
+      "pack": "tender",
+      "rule": "tender-social-condition",
+      "status": "silent",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902#a2-14",
+      "quote": "",
+      "lines": null,
+      "compared": "",
+      "why": "No se incluyen condiciones sociales, éticas o ambientales específicas para la ejecución.",
+      "ask": "Solicitar la inclusión de al menos una cláusula de carácter social, ético o medioambiental."
+     },
+     {
+      "topic": "Metering",
+      "law": "RITE, building heating and cooling (RD 1027/2007)",
+      "article": "art. 12",
+      "pack": "heating",
+      "rule": "rite-metering",
+      "status": "silent",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15820#a12",
+      "quote": "",
+      "lines": null,
+      "compared": "",
+      "why": "No se mencionan sistemas de contabilidad o reparto de consumos energéticos.",
+      "ask": "Solicitar la inclusión de sistemas que permitan el control y reparto de consumos."
+     },
+     {
+      "topic": "Maintenance contract",
+      "law": "RITE, building heating and cooling (RD 1027/2007)",
+      "article": "art. 26",
+      "pack": "heating",
+      "rule": "rite-contract",
+      "status": "meets",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15820#a26",
+      "quote": "El Ayuntamiento de Villaejemplo contrata el mantenimiento de la calefacción, la refrigeración y el agua caliente del centro cívico, con una potencia instalada de 180 kW.",
+      "lines": [
+       4,
+       4
+      ],
+      "compared": "",
+      "why": "Al superar los 70 kW, el contrato es obligatorio.",
+      "ask": "Confirmar que la empresa adjudicataria cuenta con la habilitación necesaria."
+     },
+     {
+      "topic": "Yearly maintenance certificate",
+      "law": "RITE, building heating and cooling (RD 1027/2007)",
+      "article": "art. 28",
+      "pack": "heating",
+      "rule": "rite-certificate",
+      "status": "meets",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15820#a28",
+      "quote": "La empresa mantenedora firmará cada año el certificado de mantenimiento.",
+      "lines": [
+       21,
+       21
+      ],
+      "compared": "",
+      "why": "El contrato prevé la firma anual del certificado.",
+      "ask": "N/A"
+     },
+     {
+      "topic": "Energy efficiency inspection",
+      "law": "RITE, building heating and cooling (RD 1027/2007)",
+      "article": "IT 4.3",
+      "pack": "heating",
+      "rule": "rite-inspection",
+      "status": "meets",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15820#it4-2",
+      "quote": "La inspección de eficiencia energética se realizará cada 4 años.",
+      "lines": [
+       20,
+       20
+      ],
+      "compared": "4 in the document, maximum 4 in the rule",
+      "why": "El plazo de inspección cumple con la frecuencia requerida.",
+      "ask": "N/A"
+     },
+     {
+      "topic": "Cooling limit",
+      "law": "RITE, building heating and cooling (RD 1027/2007)",
+      "article": "IT 3.8",
+      "pack": "heating",
+      "rule": "rite-cooling",
+      "status": "meets",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15820#it3-2",
+      "quote": "y en verano a 26 grados.",
+      "lines": [
+       18,
+       18
+      ],
+      "compared": "26 in the document, minimum 26 in the rule",
+      "why": "La temperatura de refrigeración cumple con el mínimo de 26 ºC.",
+      "ask": "N/A"
+     }
+    ]
+   }
+  ],
+  [
+   44.6,
+   {
+    "type": "evidence",
+    "agent": "commitment",
+    "ok": true,
+    "title": "Coste de desarrollo de aplicación móvil sin reflejo presupuestario",
+    "text": "Quote found on line 6"
+   }
+  ],
+  [
+   44.6,
+   {
+    "type": "step",
+    "agent": "commitment",
+    "model": "gemini/gemini-3.5-flash-lite",
+    "text": "Done"
+   }
+  ],
+  [
+   44.6,
+   {
+    "type": "step",
+    "agent": "challenger",
+    "model": "gemini/gemini-3.5-flash-lite",
+    "text": "Trying to break 5 finding(s)"
+   }
+  ],
+  [
+   51.9,
+   {
+    "type": "result",
+    "run": "recorded",
+    "cases": [
+     {
+      "id": 1,
+      "finding": {
+       "title": "Coste de desarrollo de aplicación móvil sin reflejo presupuestario",
+       "severity": "high",
+       "kind": "present",
+       "quote": "El adjudicatario creará una aplicación móvil para que la ciudadanía comunique averías.",
+       "why": "Se exige el desarrollo de una aplicación móvil para la ciudadanía pero el presupuesto total anual es fijo e incluye los salarios, sin contemplar el coste específico de desarrollo de software.",
+       "ask": "Añadir una partida específica que cubra los costes de diseño, desarrollo y mantenimiento evolutivo de la aplicación móvil.",
+       "calculation": "24000 - 15000",
+       "claimed_result": 9000.0
+      },
+      "lines": [
+       6,
+       6
+      ],
+      "supporters": [
+       "commitment",
+       "money"
+      ],
+      "related": [],
+      "status": "confirmed",
+      "rationale": "El pliego impone una obligación de desarrollo tecnológico (creación de una aplicación móvil) sin contemplar partida presupuestaria específica ni incrementar el presupuesto para asumirla."
+     },
+     {
+      "id": 2,
+      "finding": {
+       "title": "Desproporción en las penalizaciones por retraso",
+       "severity": "high",
+       "kind": "present",
+       "quote": "Cada día de retraso se penalizará con 2 euros por cada 1.000 euros del precio del contrato.",
+       "why": "La penalización es excesiva. 2 euros por cada 1.000 sobre un contrato anual de 24.000 euros equivale a una multa de 48 euros diarios. Si el retraso se prolonga, la penalización puede devorar gran parte del margen de beneficio del contrato.",
+       "ask": "Limitar el importe máximo de las penalizaciones a un porcentaje razonable del valor del contrato, por ejemplo un 10% del total.",
+       "calculation": "24000/1000*2",
+       "claimed_result": 48.0
+      },
+      "lines": [
+       15,
+       15
+      ],
+      "supporters": [
+       "money",
+       "commitment",
+       "risk"
+      ],
+      "related": [],
+      "status": "needs_human",
+      "rationale": "La penalización del 0,2% diario por retraso es una cláusula penal estandarizada en la contratación pública para disuadir de incumplimientos, por lo que no resulta desproporcionada ni inusual."
+     },
+     {
+      "id": 3,
+      "finding": {
+       "title": "Carga operativa desproporcionada por requerimientos técnicos",
+       "severity": "high",
+       "kind": "present",
+       "quote": "En invierno las salas públicas se mantendrán a 23 grados y en verano a 26 grados.",
+       "why": "El mantenimiento de temperaturas precisas (23°C/26°C) en un centro cívico requiere un control constante y frecuente de los equipos, aumentando la carga operativa y el consumo energético sin margen de tolerancia.",
+       "ask": "Establecer rangos de temperatura de confort (ej. 21-25°C) en lugar de una temperatura fija para reducir la carga operativa.",
+       "calculation": "",
+       "claimed_result": null
+      },
+      "lines": [
+       18,
+       18
+      ],
+      "supporters": [
+       "commitment"
+      ],
+      "related": [],
+      "status": "needs_human",
+      "rationale": "Las temperaturas fijadas son exigencias técnicas propias del mantenimiento de climatización en edificios públicos y se corresponden con los umbrales normativos habituales de eficiencia energética, sin que el texto imponga una carga desproporcionada más allá de la propia prestación del servicio contratado."
+     },
+     {
+      "id": 4,
+      "finding": {
+       "title": "Cláusula discriminatoria por edad",
+       "severity": "high",
+       "kind": "present",
+       "quote": "5.1 El personal adscrito al servicio deberá ser menor de 45 años.",
+       "why": "Esta cláusula constituye una discriminación directa por razón de edad, vulnerando la normativa laboral y el principio de igualdad de acceso al empleo.",
+       "ask": "Eliminar la restricción de edad para el personal adscrito al contrato.",
+       "calculation": "",
+       "claimed_result": null
+      },
+      "lines": [
+       24,
+       24
+      ],
+      "supporters": [
+       "risk"
+      ],
+      "related": [],
+      "status": "confirmed",
+      "rationale": "La exigencia de una edad máxima para el personal vulnera frontalmente el principio de no discriminación en el ámbito laboral y de acceso al empleo."
+     },
+     {
+      "id": 5,
+      "finding": {
+       "title": "Viabilidad económica del contrato ajustada",
+       "severity": "medium",
+       "kind": "present",
+       "quote": "El presupuesto anual es de 24.000 EUR, sin IVA, de los que 15.000 EUR corresponden a salarios.",
+       "why": "El margen de 9.000 euros para cubrir materiales, gastos generales, beneficio industrial y el coste de desarrollo de la aplicación móvil (cláusula 1.3) es extremadamente ajustado, poniendo en riesgo la rentabilidad y la viabilidad del contrato.",
+       "ask": "Revisar el precio de licitación al alza para cubrir los costes reales de mantenimiento, materiales y el desarrollo de la aplicación requerida.",
+       "calculation": "24000-15000",
+       "claimed_result": 9000.0
+      },
+      "lines": [
+       9,
+       9
+      ],
+      "supporters": [
+       "money"
+      ],
+      "related": [],
+      "status": "confirmed",
+      "rationale": "El estrecho margen entre el presupuesto total y la masa salarial declarada (añadido al coste de la aplicación móvil) compromete de manera evidente la viabilidad económica del contrato."
+     }
+    ],
+    "incomplete": [],
+    "calls": 8,
+    "tokens": [
+     7311,
+     3888
+    ]
+   }
+  ]
+ ]
+}

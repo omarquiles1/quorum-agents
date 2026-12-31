@@ -1,0 +1,338 @@
+[
+ {
+  "id": "access",
+  "pack": "inclusion",
+  "law": "General Disability Rights Act (RDLeg 1/2013)",
+  "article": "art. 22",
+  "topic": "Access for everyone",
+  "check": "places, services and processes can be used by people with reduced mobility or any other disability: step-free entrance, lift, toilets, signs, other ways to contact or apply",
+  "key": "Derecho a la Accesibilidad Universal",
+  "boe": "BOE-A-2013-12632",
+  "block": "a22",
+  "evidence": "accesib|adaptad|sin barreras|rampa|ascensor|movilidad reducida|step-free|accessible"
+ },
+ {
+  "id": "no-discrimination",
+  "pack": "inclusion",
+  "law": "Equal Treatment Act (Ley 15/2022)",
+  "article": "art. 26",
+  "topic": "No discrimination",
+  "check": "no term excludes people or treats them worse because of age, sex, origin, disability, health, language, sexual orientation, gender identity or income",
+  "key": "Son nulos de pleno derecho",
+  "boe": "BOE-A-2022-11589",
+  "block": "a2-8",
+  "evidence": "igualdad|discrimin|equal"
+ },
+ {
+  "id": "public-web",
+  "pack": "inclusion",
+  "law": "Public websites accessibility (RD 1112/2018)",
+  "article": "art. 5",
+  "topic": "Accessible public websites and apps",
+  "check": "if a public body provides or orders a website, app or online procedure, it is accessible to older people and people with disabilities",
+  "key": "perceptibles, operables, comprensibles y robustos",
+  "boe": "BOE-A-2018-12699",
+  "block": "ar-5",
+  "evidence": "accesib|accessib|une.en 301 ?549|wcag"
+ },
+ {
+  "id": "clear-information",
+  "pack": "inclusion",
+  "law": "Consumer Protection Act (RDLeg 1/2007)",
+  "article": "art. 60",
+  "topic": "Clear and accessible information",
+  "check": "if the reader is a consumer, the terms are given in a clear and easily accessible format, with help for vulnerable people",
+  "key": "formato fácilmente accesible",
+  "boe": "BOE-A-2007-20555",
+  "block": "a60",
+  "evidence": "accesib|lectura f[aá]cil|formato|accessib|easy.read"
+ },
+ {
+  "id": "disability-quota",
+  "pack": "inclusion",
+  "law": "General Disability Rights Act (RDLeg 1/2013)",
+  "article": "art. 42",
+  "topic": "Jobs for people with disabilities",
+  "check": "if a company with 50 or more workers is involved, at least 2% of them are people with disabilities",
+  "key": "al menos, el 2 por 100",
+  "boe": "BOE-A-2013-12632",
+  "block": "a42",
+  "limit": {
+   "op": "min",
+   "value": 2,
+   "unit": "percent"
+  }
+ },
+ {
+  "id": "building-works",
+  "pack": "inclusion",
+  "law": "Residents’ associations (Ley 49/1960)",
+  "article": "art. 10",
+  "topic": "Accessibility works in shared buildings",
+  "check": "only for residents’ associations: nothing blocks ramps, lifts or similar works requested for residents with disabilities or over 70",
+  "key": "mayores de setenta años",
+  "boe": "BOE-A-1960-10906",
+  "block": "adiez",
+  "evidence": "accesib|rampa|ascensor|accessib|ramp|lift"
+ },
+ {
+  "id": "tender-design-for-all",
+  "pack": "tender",
+  "law": "Public Contracts Act (Ley 9/2017)",
+  "article": "art. 126.3",
+  "topic": "Accessibility in the specifications",
+  "check": "if people will use what is bought, the technical specifications consider accessibility and design for all, or justify why not",
+  "key": "diseño universal o diseño para todas las personas",
+  "boe": "BOE-A-2017-12902",
+  "block": "a1-38",
+  "evidence": "accesib|dise[ñn]o (universal|para tod)|accessib"
+ },
+ {
+  "id": "tender-lots",
+  "pack": "tender",
+  "law": "Public Contracts Act (Ley 9/2017)",
+  "article": "art. 99.3",
+  "topic": "Division into lots",
+  "check": "the contract is divided into lots, or the reason for not doing so is explained",
+  "key": "mediante su división en lotes",
+  "boe": "BOE-A-2017-12902",
+  "block": "a9-11",
+  "evidence": "lotes|justific|motiv|\\blots\\b"
+ },
+ {
+  "id": "tender-guarantee",
+  "pack": "tender",
+  "law": "Public Contracts Act (Ley 9/2017)",
+  "article": "art. 107",
+  "topic": "Performance guarantee",
+  "check": "the definitive guarantee is 5% of the final price without VAT; more is only for justified special cases",
+  "key": "una garantía de un 5 por 100 del precio final ofertado",
+  "boe": "BOE-A-2017-12902",
+  "block": "a1-19",
+  "limit": {
+   "op": "max",
+   "value": 5,
+   "unit": "percent"
+  }
+ },
+ {
+  "id": "tender-low-bids",
+  "pack": "tender",
+  "law": "Public Contracts Act (Ley 9/2017)",
+  "article": "art. 149",
+  "topic": "Abnormally low bids",
+  "check": "objective parameters to identify abnormally low bids are stated",
+  "key": "los parámetros objetivos que deberán permitir identificar",
+  "boe": "BOE-A-2017-12902",
+  "block": "a1-61",
+  "evidence": "anormal|desproporcionad|temerari|abnormal"
+ },
+ {
+  "id": "tender-delay",
+  "pack": "tender",
+  "law": "Public Contracts Act (Ley 9/2017)",
+  "article": "art. 193",
+  "topic": "Penalties for delay",
+  "check": "the default daily penalty is 0.60 euros per 1,000 euros of price; a different figure must be justified (value: euros per 1,000 per day)",
+  "key": "0,60 euros por cada 1.000 euros",
+  "boe": "BOE-A-2017-12902",
+  "block": "a1-105",
+  "limit": {
+   "op": "max",
+   "value": 0.6,
+   "unit": "euros"
+  }
+ },
+ {
+  "id": "tender-payment",
+  "pack": "tender",
+  "law": "Public Contracts Act (Ley 9/2017)",
+  "article": "art. 198.4",
+  "topic": "Payment deadline",
+  "check": "the administration pays within 30 days of approving the documents that prove the work",
+  "key": "dentro de los treinta días siguientes",
+  "boe": "BOE-A-2017-12902",
+  "block": "a1-110",
+  "limit": {
+   "op": "max",
+   "value": 30,
+   "unit": "day"
+  }
+ },
+ {
+  "id": "tender-social-condition",
+  "pack": "tender",
+  "law": "Public Contracts Act (Ley 9/2017)",
+  "article": "art. 202",
+  "topic": "Social or environmental condition",
+  "check": "at least one special condition of a social, ethical or environmental kind for carrying out the contract is included",
+  "key": "al menos una de las condiciones especiales de ejecución",
+  "boe": "BOE-A-2017-12902",
+  "block": "a2-14",
+  "evidence": "condici[oó]n(es)? especial|special condition"
+ },
+ {
+  "id": "tender-wages",
+  "pack": "tender",
+  "law": "Public Contracts Act (Ley 9/2017)",
+  "article": "art. 100",
+  "topic": "Wage costs by gender and category",
+  "check": "if wages are part of the price, the budget shows wage costs by gender and professional category",
+  "key": "desagregación de género y categoría profesional",
+  "boe": "BOE-A-2017-12902",
+  "block": "a1-12",
+  "evidence": "g[eé]nero|sexo|mujer|gender"
+ },
+ {
+  "id": "rite-contract",
+  "pack": "heating",
+  "law": "RITE, building heating and cooling (RD 1027/2007)",
+  "article": "art. 26",
+  "topic": "Maintenance contract",
+  "check": "installations above 70 kW have a contract with an authorised maintenance company",
+  "key": "debe suscribir un contrato de mantenimiento",
+  "boe": "BOE-A-2007-15820",
+  "block": "a26",
+  "evidence": "mantenedora|contrat|maintenance"
+ },
+ {
+  "id": "rite-records",
+  "pack": "heating",
+  "law": "RITE, building heating and cooling (RD 1027/2007)",
+  "article": "art. 27",
+  "topic": "Maintenance records",
+  "check": "maintenance records are kept for at least five years",
+  "key": "tiempo no inferior a cinco años",
+  "boe": "BOE-A-2007-15820",
+  "block": "a27",
+  "limit": {
+   "op": "min",
+   "value": 5,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "rite-certificate",
+  "pack": "heating",
+  "law": "RITE, building heating and cooling (RD 1027/2007)",
+  "article": "art. 28",
+  "topic": "Yearly maintenance certificate",
+  "check": "if a maintenance contract is compulsory, a certificate is signed every year",
+  "key": "Certificado de mantenimiento",
+  "boe": "BOE-A-2007-15820",
+  "block": "a28",
+  "evidence": "certific"
+ },
+ {
+  "id": "rite-inspection",
+  "pack": "heating",
+  "law": "RITE, building heating and cooling (RD 1027/2007)",
+  "article": "IT 4.3",
+  "topic": "Energy efficiency inspection",
+  "check": "if the installation is subject to periodic inspection, it takes place every 4 years",
+  "key": "se realizará cada 4 años",
+  "boe": "BOE-A-2007-15820",
+  "block": "it4-2",
+  "limit": {
+   "op": "max",
+   "value": 4,
+   "unit": "year"
+  }
+ },
+ {
+  "id": "rite-heating",
+  "pack": "heating",
+  "law": "RITE, building heating and cooling (RD 1027/2007)",
+  "article": "IT 3.8",
+  "topic": "Heating limit",
+  "check": "in the public or commercial premises covered by IT 3.8, heated air is not above 21 ºC when conventional energy is used",
+  "key": "no será superior a 21 ºC",
+  "boe": "BOE-A-2007-15820",
+  "block": "it3-2",
+  "limit": {
+   "op": "max",
+   "value": 21,
+   "unit": "degrees"
+  }
+ },
+ {
+  "id": "rite-cooling",
+  "pack": "heating",
+  "law": "RITE, building heating and cooling (RD 1027/2007)",
+  "article": "IT 3.8",
+  "topic": "Cooling limit",
+  "check": "in the public or commercial premises covered by IT 3.8, cooled air is not below 26 ºC when conventional energy is used",
+  "key": "no será inferior a 26 ºC",
+  "boe": "BOE-A-2007-15820",
+  "block": "it3-2",
+  "limit": {
+   "op": "min",
+   "value": 26,
+   "unit": "degrees"
+  }
+ },
+ {
+  "id": "rite-metering",
+  "pack": "heating",
+  "law": "RITE, building heating and cooling (RD 1027/2007)",
+  "article": "art. 12",
+  "topic": "Metering",
+  "check": "users can know their own consumption, and shared costs are split by consumption",
+  "key": "para que el usuario conozca su consumo de energía",
+  "boe": "BOE-A-2007-15820",
+  "block": "a12",
+  "evidence": "contador|consumo|meter|consumption"
+ },
+ {
+  "id": "exit-proportional",
+  "pack": "contract",
+  "law": "Consumer Protection Act (RDLeg 1/2007)",
+  "article": "art. 62.5",
+  "topic": "Fair penalty for leaving",
+  "check": "if the reader is a consumer, the penalty for breaking a minimum stay is proportional to the days left",
+  "key": "proporcional al número de días no efectivos",
+  "boe": "BOE-A-2007-20555",
+  "block": "a62",
+  "evidence": "proporci|prorrat|proportion"
+ },
+ {
+  "id": "exit-procedure",
+  "pack": "contract",
+  "law": "Consumer Protection Act (RDLeg 1/2007)",
+  "article": "art. 62.4",
+  "topic": "How to leave",
+  "check": "if the reader is a consumer and the service is continuous, the document says how to end it",
+  "key": "contemplar expresamente el procedimiento",
+  "boe": "BOE-A-2007-20555",
+  "block": "a62",
+  "evidence": "baja|cancel|terminat|resol|desist"
+ },
+ {
+  "id": "exit-both-sides",
+  "pack": "contract",
+  "law": "Consumer Protection Act (RDLeg 1/2007)",
+  "article": "art. 87.3",
+  "topic": "Same right to leave",
+  "check": "if the reader is a consumer, the business cannot reserve a right to leave at will that the reader lacks",
+  "key": "La autorización al empresario para resolver el contrato discrecionalmente",
+  "boe": "BOE-A-2007-20555",
+  "block": "a87",
+  "evidence": "cualquiera|ambas|either|both|mutu"
+ },
+ {
+  "id": "late-payment",
+  "pack": "contract",
+  "law": "Late Payment Act (Ley 3/2004)",
+  "article": "art. 4",
+  "topic": "Payment between businesses",
+  "check": "between businesses, an agreed payment period is not over 60 calendar days",
+  "key": "sesenta días naturales",
+  "boe": "BOE-A-2004-21830",
+  "block": "a4",
+  "limit": {
+   "op": "max",
+   "value": 60,
+   "unit": "day"
+  }
+ }
+]

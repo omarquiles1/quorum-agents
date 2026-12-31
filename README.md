@@ -4,7 +4,7 @@
 prove them wrong. You only see "confirmed" on what survives.**
 
 **[Try it live](https://quorum-agents.vercel.app)**, with a recorded run that needs no key, or
-[watch the 96-second walkthrough](https://youtu.be/sq5e5hNSyAo) (recorded before the cost simulator and the legal checks).
+[watch the 106-second walkthrough](https://youtu.be/BBDDukmeU4w).
 The problem, the results and the market, with sources: [pitch deck](docs/pitch.pdf)
 
 Asking one model to review a contract gives you a fluent answer that may cite a clause that does not exist.
@@ -51,6 +51,8 @@ flowchart LR
   (apart from the unit conversions 1, 12, 100 and 365).
 - **A challenger that also needs evidence.** It can only discard a finding by quoting a different passage that exists,
   and it can never discard a sum that code has checked.
+- **Agreement comes first.** Findings are ordered by how many reviewers reached them independently. On six validation
+  excerpts, 31% of those found by one reviewer matched the experts' labels, 50% with two and 64% with three (68 findings, one run).
 - **What is missing is never "confirmed".** An omission cannot be proven with a quote, so it goes to a person.
 - **Verdicts are rules, not opinions.** Doubt always goes to a person (`decide()` in `quorum/orchestrator.py`).
 - **Memory.** People mark findings as useful or not. A reviewer with five or more votes and under 50% useful can no

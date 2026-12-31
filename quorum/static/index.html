@@ -100,14 +100,16 @@ function report(e){const out=['# Quorum review','','Not legal advice. Every quot
   for(const c of e.cases){const f=c.finding;out.push(`## ${NAMES[c.status]}: ${f.title}`,'',`${f.severity} severity, line ${c.lines[0]}, found by ${c.supporters.join(', ')}`,'',...[f.quote,...c.related].flatMap(q=>['> '+q.replace(/\n/g,'\n> '),'']),f.why,'');
     if(f.calculation)out.push(`Checked sum: ${f.calculation} = ${f.claimed_result}`,'');if(f.ask)out.push('Ask for: '+f.ask,'');out.push('Challenger: '+c.rationale,'')}
   const a=el('a');a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/markdown'}));a.download='quorum-review.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function show(e,recorded){const box=$('results');box.replaceChildren();
+const RANK={high:0,medium:1,low:2},rank=(a,b)=>b.supporters.length-a.supporters.length||RANK[a.finding.severity]-RANK[b.finding.severity]||a.lines[0]-b.lines[0];
+function show(e,recorded){const box=$('results');box.replaceChildren();e.cases.sort(rank);
+  if(e.cases.length)box.append(el('p','meta','Findings that several reviewers reached on their own come first: in our tests they were right more often.'));
   if(e.incomplete.length)box.append(el('p','warn','Incomplete review. These agents failed: '+e.incomplete.join(', ')));
   if(!e.cases.length)box.append(el('p','','No finding passed the evidence check.'));
   for(const[state,title]of GROUPS){const list=e.cases.filter(c=>c.status===state);if(!list.length)continue;
     box.append(el('h2','group',title+' ('+list.length+')'));
     for(const c of list){const f=c.finding,n=el('article','case');
       const where=c.lines[0]===c.lines[1]?'line '+c.lines[0]:'lines '+c.lines.join('-');
-      n.append(el('div','meta',`${f.severity} severity, ${where}, found by ${c.supporters.join(' and ')}`),el('h3','',f.title),el('blockquote','',f.quote),...c.related.map(q=>el('blockquote','',q)),el('p','',f.why));
+      n.append(el('div','meta',`${f.severity} severity, ${where}, found by ${c.supporters.length} of 3 reviewers: ${c.supporters.join(', ')}`),el('h3','',f.title),el('blockquote','',f.quote),...c.related.map(q=>el('blockquote','',q)),el('p','',f.why));
       if(f.calculation)n.append(el('p','ok',`Checked: ${f.calculation} = ${f.claimed_result}`));
       if(f.ask)n.append(el('p','','Ask for: '+f.ask));
       n.append(el('p','meta','Challenger: '+c.rationale));
